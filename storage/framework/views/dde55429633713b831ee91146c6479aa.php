@@ -1191,6 +1191,16 @@
                     </a>
                 </li>
                 <?php endif; ?>
+                <?php if(canUser('credits')): ?>
+                <li class="nav-item">
+                    <a href="/supplier-comparison" class="nav-link">
+                        <div class="nav-content">
+                            <span class="nav-icon"><i class="fas fa-balance-scale"></i></span>
+                            <span class="nav-text">Supplier Comparison</span>
+                        </div>
+                    </a>
+                </li>
+                <?php endif; ?>
             </ul>
         </li>
         

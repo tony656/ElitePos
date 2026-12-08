@@ -40,6 +40,7 @@ return [
         'username' => env('MAINSTORE_API_USERNAME'),
         'password' => env('MAINSTORE_API_PASSWORD'),
         'token_ttl' => env('MAINSTORE_API_TOKEN_TTL', 50),
+        'token_service_url' => env('MAINSTORE_TOKEN_SERVICE_URL', 'http://localhost:3000'),
     ],
 
 ];

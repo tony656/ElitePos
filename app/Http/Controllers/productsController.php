@@ -7573,20 +7573,26 @@ return response()->json(['error' => 'MainStore API error: ' . $retryResponse->st
         $endDate = $req->input('end_date');
         $supplierId = $req->input('supplier_id');
 
+        $tokenServiceUrl = config('services.mainstore.token_service_url');
+
+        // Get token from mainstore-token-service (Node.js service handles login + caching)
+        $token = null;
         try {
-            $token = Cache::get('mainstore_api_token');
+            $tokenResp = Http::withoutVerifying()
+                ->timeout(15)
+                ->get($tokenServiceUrl . '/token');
+            if ($tokenResp->successful()) {
+                $tokenData = $tokenResp->json();
+                $token = $tokenData['token'] ?? null;
+            }
         } catch (\Throwable $e) {
-            $token = null;
+            \Log::warning('Token service unavailable: ' . $e->getMessage());
         }
 
         if (!$token) {
-            $token = $this->fetchMainStoreToken();
-            if (!$token) {
-                return response()->json(['error' => 'Failed to authenticate with MainStore API'], 500);
-            }
-            try {
-                Cache::put('mainstore_api_token', $token, now()->addMinutes((int) config('services.mainstore.token_ttl', 50)));
-            } catch (\Throwable $e) {}
+            return response()->json([
+                'error' => 'MainStore token service is unavailable. Please start the mainstore-token-service.',
+            ], 503);
         }
 
         try {
@@ -7611,28 +7617,46 @@ return response()->json(['error' => 'MainStore API error: ' . $retryResponse->st
             }
 
             if ($response->status() === 401 || $response->status() === 403) {
-                try { Cache::forget('mainstore_api_token'); } catch (\Throwable $e) {}
-                $newToken = $this->fetchMainStoreToken();
-                if (!$newToken) {
-                    return response()->json(['error' => 'Failed to re-authenticate with MainStore API'], 500);
-                }
+                // Force fresh token from token service and retry
                 try {
-                    Cache::put('mainstore_api_token', $newToken, now()->addMinutes((int) config('services.mainstore.token_ttl', 50)));
-                } catch (\Throwable $e) {}
-
-                $retryResponse = Http::withoutVerifying()
-                    ->withToken($newToken)
-                    ->timeout(30)
-                    ->get(config('services.mainstore.url') . '/supplier_credits/summary', $params);
-
-                if ($retryResponse->successful()) {
-                    return response()->json($retryResponse->json());
+                    $tokenResp = Http::withoutVerifying()
+                        ->timeout(15)
+                        ->get($tokenServiceUrl . '/token');
+                    if ($tokenResp->successful()) {
+                        $tokenData = $tokenResp->json();
+                        $token = $tokenData['token'] ?? null;
+                    }
+                } catch (\Throwable $e) {
+                    \Log::warning('Token service refresh failed: ' . $e->getMessage());
                 }
 
-                return response()->json(['error' => 'MainStore API error: ' . $retryResponse->status(), 'details' => $retryResponse->body()], $retryResponse->status());
+                if ($token) {
+                    $retryResponse = Http::withoutVerifying()
+                        ->withToken($token)
+                        ->timeout(30)
+                        ->get(config('services.mainstore.url') . '/supplier_credits/summary', $params);
+
+                    if ($retryResponse->successful()) {
+                        return response()->json($retryResponse->json());
+                    }
+
+                    return response()->json([
+                        'error' => 'MainStore API access denied (403). Your MainStore API account may not have credits permission.',
+                        'details' => $retryResponse->body(),
+                        'status' => 403,
+                    ], 403);
+                }
+
+                return response()->json([
+                    'error' => 'MainStore API access denied (403). Your MainStore API credentials may not have credits permission.',
+                ], 403);
             }
 
-            return response()->json(['error' => 'MainStore API error: ' . $response->status(), 'details' => $response->body()], $response->status());
+            return response()->json([
+                'error' => 'MainStore API access denied (403). Your MainStore API account may not have credits permission.',
+                'details' => $response->body(),
+                'status' => 403,
+            ], 403);
         } catch (\Exception $e) {
             return response()->json(['error' => 'MainStore API request failed: ' . $e->getMessage()], 500);
         }
