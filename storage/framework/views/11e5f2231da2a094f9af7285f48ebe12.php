@@ -1375,7 +1375,8 @@
                         <div id="offerList" style="display:flex;flex-wrap:wrap;gap:0.35rem;">
                             <?php $__currentLoopData = $offeredItems; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $oi): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                             <?php
-                                $oiName = DB::table('products')->where('account', getCurrentShopId())->where('product_id', $oi->productId)->value('name01') ?? __('messages.unknown');
+                                $oiProductId = $oi->productId ?? ($oi->product_id ?? null);
+                                $oiName = $oiProductId ? DB::table('products')->where('account', getCurrentShopId())->where('product_id', $oiProductId)->value('name01') : __('messages.unknown');
                             ?>
                             <div class="offer-chip" data-product-id="<?php echo e($oi->productId); ?>">
                                 <i class="bi bi-gift"></i>

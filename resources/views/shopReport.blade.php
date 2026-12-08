@@ -377,7 +377,7 @@
         #shopTable thead th:nth-child(2),
         #shopTable tbody td:nth-child(2) {
             position: sticky;
-            left: 55px;
+            left: 15px;
             background: #fff;
             z-index: 2;
             box-shadow: 2px 0 6px -2px rgba(0,0,0,.08);

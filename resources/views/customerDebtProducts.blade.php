@@ -830,6 +830,14 @@
                                     <div class="field-hint">Maximum: {{ number_format($remaining) }} Tsh</div>
                                 </div>
                                 <div class="field">
+                                    <label class="field-label">Chip Amount <span style="color:var(--pos-red);">*</span></label>
+                                    <input type="number" class="field-input" name="chip_amount"
+                                        max="{{ $availableChip }}" step="1" required
+                                        placeholder="Enter amount…"
+                                        oninput="updateCashPortion('{{ $modalId }}', {{ $availableChip }})">
+                                    <div class="field-hint">Maximum: {{ number_format($availableChip) }} Tsh</div>
+                                </div>
+                                <div class="field">
                                     <label class="field-label">Payment date</label>
                                     @if(canUser("payment_date"))
                                     <input type="date" class="field-input" name="payment_date" value="{{ date('Y-m-d') }}" required>

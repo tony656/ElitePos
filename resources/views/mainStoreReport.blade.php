@@ -7,545 +7,575 @@
     <title>@lang('messages.main_store_report') — {{ config("app.name") }}</title>
     @include("links")
     
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.0/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         :root {
-            --primary-dark: #0F172A;
-            --primary: #1E293B;
-            --primary-light: #334155;
-            --accent: var(--theme-primary);
-            --accent-dark: #D97706;
-            --accent-glow: rgba(245, 158, 11, 0.15);
-            --success: #10B981;
-            --success-dark: #059669;
-            --danger: #EF4444;
-            --danger-dark: #DC2626;
-            --info: #3B82F6;
-            --warning: var(--theme-primary);
-            --gray-50: #F8FAFC;
-            --gray-100: #F1F5F9;
-            --gray-200: #E2E8F0;
-            --gray-300: #CBD5E1;
-            --gray-400: #94A3B8;
-            --gray-500: #64748B;
-            --gray-600: #475569;
-            --gray-700: #334155;
-            --gray-800: #1E293B;
-            --gray-900: #0F172A;
+            --navy:         #084b87;
+            --navy-mid:     #0756a6;
+            --navy-light:   #0b66b2;
+            --amber:        #0b65b1;
+            --amber-pale:   #e8f2fc;
+            --emerald:      #07866b;
+            --emerald-pale: #e5f7f1;
+            --rose:         #e5485d;
+            --rose-pale:    #fff0f1;
+            --violet:       #7844d6;
+            --violet-pale:  #f1ebff;
+            --sky:          #0874c5;
+            --sky-pale:     #e8f3ff;
+            --slate-50:     #f5f9fd;
+            --slate-100:    #edf3f9;
+            --slate-200:    #dce7f1;
+            --slate-300:    #c5d5e5;
+            --slate-400:    #8da4bb;
+            --slate-500:    #607b96;
+            --slate-600:    #45627e;
+            --slate-700:    #2d4c69;
+            --slate-800:    #183a5a;
+            --white:        #ffffff;
+            --font:         'DM Sans', system-ui, sans-serif;
+            --mono:         'DM Mono', monospace;
+            --radius:       8px;
+            --radius-sm:    6px;
+            --shadow-sm:    0 2px 8px rgba(8, 61, 108, .06);
+            --shadow-md:    0 5px 16px rgba(8, 61, 108, .09);
+            --shadow-lg:    0 10px 28px rgba(8, 61, 108, .13);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            background: #F0F4F8;
-            color: var(--gray-800);
+            font-family: var(--font);
+            background: #f3f7fb;
+            color: var(--slate-800);
             min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--gray-400); }
+        ::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
 
-        .wrap { padding: 1.75rem 2rem; }
+        .wrap { padding: 1.1rem 1.25rem 1.5rem; max-width: 1800px; margin: 0 auto; }
 
-        /* ── Header ── */
+        /* ── Page header ── */
         .pg-header {
-            background: linear-gradient(140deg, var(--primary-dark) 0%, #162032 60%, #1a2a40 100%);
-            border-radius: 24px;
-            padding: 1.75rem 2rem;
-            margin-bottom: 1.5rem;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            padding: .25rem 0 .9rem;
+            margin-bottom: .55rem;
+            box-shadow: none;
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            color: white;
-            box-shadow: 0 20px 60px -10px rgba(15,23,42,0.4);
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
             position: relative;
-            overflow: hidden;
+            overflow: visible;
         }
+        .pg-header::before, .pg-header::after { display: none; }
 
-        .pg-header::after {
-            content: '';
-            position: absolute;
-            top: -60px; right: -60px;
-            width: 260px; height: 260px;
-            background: radial-gradient(circle, rgba(245,158,11,0.12) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .pg-header::before {
-            content: '';
-            position: absolute;
-            bottom: -80px; left: 30%;
-            width: 200px; height: 200px;
-            background: radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .header-left { display: flex; align-items: center; gap: 1.25rem; position: relative; z-index: 1; }
+        .header-left { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
 
         .header-icon {
-            width: 56px; height: 56px;
-            border-radius: 18px;
-            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            width: 30px; height: 30px;
+            border-radius: var(--radius-sm);
             display: flex; align-items: center; justify-content: center;
-            font-size: 26px; color: white;
-            box-shadow: 0 8px 24px rgba(245,158,11,0.35);
+            font-size: .9rem; background: rgba(8,75,135,0.08); color: var(--navy-light);
             flex-shrink: 0;
         }
 
         .header-eyebrow {
-            font-size: 0.6875rem;
-            letter-spacing: 0.12em;
+            font-size: 0.68rem;
+            font-weight: 700;
             text-transform: uppercase;
-            color: var(--accent);
-            margin-bottom: 0.25rem;
+            letter-spacing: .06em;
+            color: var(--slate-500);
+            margin-bottom: 1px;
         }
 
         .header-title h1 {
-            font-size: 1.5rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: white;
+            font-size: 1.42rem;
+            font-weight: 700;
+            color: #064b86;
+            letter-spacing: -0.35px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
         }
-
+        .header-title h1 span { color: #0871c2; }
         .header-title p {
-            font-size: 0.8125rem;
-            color: rgba(255,255,255,0.5);
-            margin-top: 0.25rem;
-            display: flex; align-items: center; gap: 0.375rem;
+            font-size: .78rem;
+            color: #647f99;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+            margin-top: 1px;
         }
 
         .btn-print {
-            background: rgba(255,255,255,0.08);
-            backdrop-filter: blur(12px);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.15);
-            padding: 0.625rem 1.375rem;
-            border-radius: 14px;
-            cursor: pointer;
-            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: .58rem 1rem;
+            font-size: .78rem;
             font-weight: 600;
-            transition: all 0.2s;
-            display: flex; align-items: center; gap: 0.5rem;
-            position: relative; z-index: 1;
+            background: #0866b2;
+            color: #fff;
+            border: 1px solid #0866b2;
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 3px 8px rgba(8, 102, 178, .18);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.01em;
         }
-
         .btn-print:hover {
-            background: rgba(255,255,255,0.15);
-            border-color: rgba(255,255,255,0.3);
-            transform: translateY(-2px);
+            background: #064f91;
+            border-color: #064f91;
+            color: #fff;
+            transform: translateY(-1px);
         }
 
-        /* ── Filter Card ── */
+        /* ── Filter card ── */
         .filter-card {
-            background: white;
-            border-radius: 20px;
-            padding: 1.375rem 1.625rem;
-            margin-bottom: 1.5rem;
-            border: 1px solid var(--gray-200);
-            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            background: var(--white);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 7px rgba(8, 61, 108, .045);
+            padding: .8rem .95rem;
+            margin-bottom: .8rem;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: .7rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 140px;
         }
 
         .filter-label {
-            font-size: 0.6875rem;
-            font-weight: 500;
-            color: var(--gray-400);
+            font-size: .68rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 0.5rem;
+            letter-spacing: .06em;
+            color: var(--slate-500);
+            margin-bottom: .4rem;
             display: block;
         }
 
         .filter-input {
             width: 100%;
-            padding: 0.625rem 1rem;
-            border-radius: 12px;
-            border: 1.5px solid var(--gray-200);
-            font-size: 0.875rem;
-            color: var(--gray-800);
+            font-family: var(--font);
+            font-size: .78rem;
+            padding: .58rem .8rem .58rem 2.35rem;
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
+            background: #fff;
+            color: var(--slate-800);
             outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-            background: var(--gray-50);
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            font-family: inherit;
         }
 
         .filter-input:focus {
-            border-color: var(--accent);
-            background: white;
-            box-shadow: 0 0 0 4px rgba(245,158,11,0.08);
+            border-color: #0b68b4;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11,104,180,.09);
+        }
+
+        .filter-input::placeholder { color: var(--slate-400); }
+
+        select.filter-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%238da4bb' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3E/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.7rem center;
+            padding-right: 2.25rem;
+            cursor: pointer;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding-bottom: 1px;
+            flex-shrink: 0;
         }
 
         .btn-filter {
-            padding: 0.625rem 1.5rem;
-            border-radius: 12px;
-            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: .55rem .9rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: .8rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex; align-items: center; gap: 0.5rem;
-            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            letter-spacing: 0.01em;
+            background: #0866b2;
+            color: #fff;
+        }
+        .btn-filter:hover:not(:disabled) {
+            background: #064f91;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(8,102,178,.25);
         }
 
-        .btn-filter-primary {
-            background: linear-gradient(135deg, var(--info) 0%, #2563EB 100%);
-            color: white;
-            box-shadow: 0 4px 14px rgba(59,130,246,0.3);
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: .55rem .9rem;
+            border-radius: var(--radius);
+            border: 1px solid #d4e1ed;
+            background: transparent;
+            font-family: inherit;
+            font-size: .78rem;
+            color: var(--slate-600);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-reset:hover {
+            background: #eff6ff;
+            border-color: #0b68b4;
+            color: #0756a6;
         }
 
-        .btn-filter-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59,130,246,0.4); }
-
-        .btn-filter-reset {
-            background: var(--gray-100);
-            color: var(--gray-600);
-            border: 1.5px solid var(--gray-200) !important;
-        }
-
-        .btn-filter-reset:hover { background: var(--gray-200); }
-
-        /* ── Stats Grid ── */
+        /* ── Stats grid ── */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1.125rem;
-            margin-bottom: 1.5rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .7rem;
+            margin-bottom: .85rem;
         }
+        @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
 
         .stat-card {
-            background: white;
-            border-radius: 20px;
-            border: 1px solid var(--gray-200);
-            padding: 1.375rem;
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.25s, box-shadow 0.25s;
+            background: var(--white);
+            border: 1px solid #dce8f3;
+            border-radius: var(--radius);
+            padding: .8rem .95rem;
+            box-shadow: none;
+            animation: none;
         }
-
-        .stat-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+        .stat-card::before { display: none; }
+        .stat-card::after { width: 90px; height: 90px; opacity: .25; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .stat-inner {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
         }
-
-        .stat-accent-bar {
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            border-radius: 20px 20px 0 0;
+        .stat-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .9rem;
+            flex-shrink: 0;
         }
-
-        .stat-bg-icon {
-            position: absolute;
-            bottom: -10px; right: -4px;
-            font-size: 5rem;
-            opacity: 0.04;
-            line-height: 1;
-        }
-
+        .mi-navy    { background: rgba(8,75,135,0.08); color: var(--navy-light); }
+        .mi-emerald { background: var(--emerald-pale); color: var(--emerald); }
+        .mi-rose    { background: var(--rose-pale); color: var(--rose); }
+        .mi-amber   { background: var(--amber-pale); color: var(--amber); }
+        .mc-navy    { --mc: var(--navy); }
+        .mc-emerald { --mc: var(--emerald); }
+        .mc-rose    { --mc: var(--rose); }
+        .mc-amber   { --mc: var(--amber); }
         .stat-label {
-            font-size: 0.6875rem;
-            font-weight: 500;
-            color: var(--gray-400);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 1rem;
-        }
-
-        .stat-value {
-            font-size: 1.625rem;
+            font-size: .68rem;
             font-weight: 700;
-            letter-spacing: -0.02em;
-            line-height: 1;
+            color: #59748f;
+            text-transform: none;
+            letter-spacing: 0;
+            margin-bottom: .18rem;
         }
-
+        .stat-value {
+            font-family: var(--font);
+            font-size: 1.45rem;
+            color: #084b87;
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: -.35px;
+        }
         .stat-sub {
-            font-size: 0.75rem;
-            color: var(--gray-400);
-            margin-top: 0.5rem;
-            display: flex; align-items: center; gap: 0.375rem;
+            font-size: 10px;
+            color: var(--slate-400);
+            margin-top: 2px;
         }
 
         /* ── Panel ── */
         .panel {
-            background: white;
-            border-radius: 20px;
-            border: 1px solid var(--gray-200);
+            background: var(--white);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 7px rgba(8, 61, 108, .045);
             overflow: hidden;
-            box-shadow: 0 2px 16px rgba(0,0,0,0.05);
         }
-
         .panel-header {
-            padding: 1.25rem 1.625rem;
-            border-bottom: 1px solid var(--gray-100);
-            display: flex; align-items: center; justify-content: space-between;
-            background: white;
+            padding: .75rem .9rem;
+            background: #fff;
+            border-bottom: 1px solid #dce7f1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .6rem;
+            flex-wrap: wrap;
         }
-
-        .panel-header-title {
-            font-size: 1rem;
+        .panel-header-left { display: flex; align-items: center; gap: .6rem; }
+        .panel-header-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; background: rgba(8,75,135,0.08); color: var(--navy-light);
+            flex-shrink: 0;
+        }
+        .panel-title {
+            font-size: .96rem;
             font-weight: 700;
-            display: flex; align-items: center; gap: 0.625rem;
-            color: var(--gray-900);
+            color: #084b87;
+            margin: 0;
         }
-
+        .panel-title::before {
+            content: '';
+            width: 3px;
+            height: 17px;
+            background: #0b68b4;
+            border-radius: 2px;
+            display: inline-block;
+            margin-right: .4rem;
+        }
         .tx-count {
-            font-size: 0.75rem;
-            background: var(--gray-100);
-            color: var(--gray-500);
-            padding: 0.2rem 0.625rem;
-            border-radius: 99px;
-            font-weight: 400;
+            font-size: .7rem;
+            color: var(--slate-500);
+            background: #edf3f9;
+            padding: .1rem .5rem;
+            border-radius: 20px;
+            font-weight: 500;
         }
 
         .btn-toggle-all {
-            font-size: 0.75rem;
-            font-weight: 500;
-            color: var(--info);
-            background: rgba(59,130,246,0.06);
-            border: 1px solid rgba(59,130,246,0.15);
-            padding: 0.375rem 0.875rem;
-            border-radius: 10px;
+            font-size: .72rem;
+            font-weight: 600;
+            color: #0756a6;
+            background: transparent;
+            border: 1px solid #d4e1ed;
+            padding: .4rem .8rem;
+            border-radius: var(--radius-sm);
             cursor: pointer;
             transition: all 0.2s;
-            display: flex; align-items: center; gap: 0.375rem;
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
         }
-
         .btn-toggle-all:hover {
-            background: rgba(59,130,246,0.12);
-            border-color: rgba(59,130,246,0.3);
+            background: #eff6ff;
+            border-color: #0b68b4;
+            color: #0756a6;
         }
 
         /* ── Table ── */
         .table-responsive {
             overflow-x: auto;
-            padding: 0 0.25rem 0.25rem 0.25rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid #e5edf5;
         }
 
         .data-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.8rem;
+            font-size: .76rem;
+            min-width: 1000px;
         }
 
         .data-table thead th {
-            background: #FAFBFC;
-            color: var(--gray-400);
-            font-size: 0.625rem;
+            background: #07569b;
+            color: #fff;
+            font-size: .66rem;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 0.6rem 0.7rem;
-            border-bottom: 2px solid var(--gray-100);
+            text-transform: none;
+            letter-spacing: .015em;
+            padding: .62rem .68rem;
+            border: 1px solid rgba(255,255,255,.13);
             white-space: nowrap;
-            text-align: center;
+            text-align: left;
             position: sticky;
             top: 0;
             z-index: 5;
         }
 
-        .data-table thead th:first-child {
-            text-align: left;
-            padding-left: 1.25rem;
-        }
-
         .data-table tbody tr.main-row {
-            border-bottom: 1px solid var(--gray-100);
+            border-bottom: 1px solid #e5edf5;
             transition: background 0.15s;
         }
 
-        .data-table tbody tr.main-row:hover {
-            background: #FAFBFD;
-        }
+        .data-table tbody tr.main-row:hover { background: #edf6ff; }
 
         .data-table tbody td {
-            padding: 0.6rem 0.7rem;
-            font-size: 0.78rem;
+            padding: .52rem .68rem;
+            font-size: .74rem;
             vertical-align: middle;
-            text-align: center;
+            color: #244866;
         }
+        .data-table tbody td:first-child { text-align: left; padding-left: 1.25rem; }
+        .data-table tbody td:last-child { padding-right: 1.25rem; }
 
-        .data-table tbody td:first-child {
-            text-align: left;
-            padding-left: 1.25rem;
-        }
-
-        .data-table tbody td:last-child {
-            padding-right: 1.25rem;
-        }
-
-        .mono {
-            font-family: 'DM Mono', monospace;
-            font-size: 0.75rem;
-            letter-spacing: -0.02em;
-        }
+        .mono { font-family: var(--mono); font-size: .78rem; }
 
         .cell-date {
-            font-size: 0.7rem;
-            color: var(--gray-500);
+            font-size: .7rem;
+            color: var(--slate-500);
             white-space: nowrap;
             font-weight: 500;
         }
 
-        .cell-shop {
-            text-align: left !important;
-            min-width: 120px;
-        }
+        .cell-shop { text-align: left !important; min-width: 120px; }
+        .cell-shop strong { display: block; font-weight: 600; color: var(--slate-800); font-size: .8rem; }
+        .cell-shop span { font-size: .6rem; color: var(--slate-400); }
 
-        .cell-shop strong {
-            display: block;
-            font-weight: 600;
-            color: var(--gray-800);
-            font-size: 0.8rem;
-        }
-
-        .cell-shop span {
-            font-size: 0.6rem;
-            color: var(--gray-400);
-        }
-
-        .cell-value {
-            font-weight: 600;
-            font-family: 'DM Mono', monospace;
-            font-size: 0.75rem;
-        }
-
-        .cell-value-num {
-            font-family: 'DM Mono', monospace;
-            font-size: 0.72rem;
-            font-weight: 500;
-        }
+        .cell-value { font-weight: 600; font-family: var(--mono); font-size: .75rem; }
+        .cell-value-num { font-family: var(--mono); font-size: .72rem; font-weight: 500; }
 
         /* Badges */
         .badge {
-            display: inline-flex; align-items: center; gap: 0.2rem;
-            padding: 0.15rem 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: .2rem;
+            padding: .15rem .5rem;
             border-radius: 6px;
-            font-size: 0.6rem;
+            font-size: .6rem;
             font-weight: 600;
-            letter-spacing: 0.02em;
+            letter-spacing: .02em;
             white-space: nowrap;
         }
-
-        .badge-credit { background: rgba(239,68,68,0.08); color: #DC2626; }
-        .badge-cash { background: rgba(16,185,129,0.08); color: #059669; }
-        .badge-pending { background: rgba(245,158,11,0.1); color: #B45309; }
-        .badge-approved { background: rgba(16,185,129,0.1); color: #059669; }
-        .badge-settled { background: rgba(16,185,129,0.12); color: #059669; }
+        .badge-credit { background: var(--rose-pale); color: var(--rose); }
+        .badge-cash   { background: var(--emerald-pale); color: var(--emerald); }
+        .badge-pending { background: var(--amber-pale); color: #92400E; }
+        .badge-approved { background: var(--emerald-pale); color: var(--emerald); }
+        .badge-settled { background: var(--emerald-pale); color: var(--emerald); }
 
         /* Row expand button */
         .btn-expand {
-            display: inline-flex; align-items: center; gap: 0.25rem;
-            font-size: 0.6rem;
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            font-size: .6rem;
             font-weight: 500;
-            color: var(--gray-400);
-            background: var(--gray-100);
-            border: 1px solid var(--gray-200);
-            padding: 0.2rem 0.6rem;
-            border-radius: 6px;
+            color: var(--slate-500);
+            background: var(--slate-100);
+            border: 1px solid #d4e1ed;
+            padding: .2rem .6rem;
+            border-radius: var(--radius-sm);
             cursor: pointer;
             transition: all 0.2s;
             white-space: nowrap;
         }
+        .btn-expand:hover { background: #e5edf5; color: var(--slate-600); }
+        .btn-expand.active { background: rgba(8,104,178,0.08); border-color: rgba(8,104,178,.2); color: #0756a6; }
 
-        .btn-expand:hover { background: var(--gray-200); color: var(--gray-600); }
-        .btn-expand.active { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.2); color: var(--info); }
-
-        .expand-icon { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); display: inline-block; font-size: 0.7rem; }
+        .expand-icon { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); display: inline-block; font-size: .7rem; }
         .btn-expand.active .expand-icon { transform: rotate(180deg); }
 
-        .expand-label { font-size: 0.6rem; }
+        .expand-label { font-size: .6rem; }
 
-        /* ── Details Sub-Row ── */
+        /* ── Details sub-row ── */
         .details-row td { padding: 0; border: none; }
-
-        .details-inner {
-            overflow: hidden;
-            max-height: 0;
-            transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
-        }
-
+        .details-inner { overflow: hidden; max-height: 0; transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1); }
         .details-inner.open { max-height: 600px; }
 
         .details-body {
             background: #FAFBFD;
-            border-top: 1px dashed var(--gray-200);
-            border-bottom: 1px solid var(--gray-100);
-            padding: 0.75rem 1.25rem 1rem;
+            border-top: 1px dashed #dce7f1;
+            border-bottom: 1px solid #dce7f1;
+            padding: .75rem 1.25rem 1rem;
         }
 
         .details-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: .6rem;
         }
 
         .details-title {
-            font-size: 0.7rem;
+            font-size: .7rem;
             font-weight: 700;
-            color: var(--gray-600);
-            display: flex; align-items: center; gap: 0.5rem;
+            color: var(--slate-600);
+            display: flex;
+            align-items: center;
+            gap: .5rem;
         }
 
         .details-count {
-            font-size: 0.6rem;
-            color: var(--gray-400);
-            background: white;
-            border: 1px solid var(--gray-200);
-            padding: 0.1rem 0.4rem;
-            border-radius: 6px;
+            font-size: .6rem;
+            color: var(--slate-400);
+            background: var(--white);
+            border: 1px solid #dce7f1;
+            padding: .1rem .4rem;
+            border-radius: var(--radius-sm);
         }
 
-        .sub-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
-
+        .sub-table { width: 100%; border-collapse: collapse; font-size: .75rem; }
         .sub-table thead th {
-            font-size: 0.6rem;
-            font-weight: 600;
-            letter-spacing: 0.04em;
+            font-size: .6rem;
+            font-weight: 700;
+            letter-spacing: .04em;
             text-transform: uppercase;
-            color: var(--gray-400);
-            padding: 0.35rem 0.6rem;
+            color: var(--slate-500);
+            padding: .35rem .6rem;
             text-align: left;
-            border-bottom: 1px solid var(--gray-200);
-            background: white;
+            border-bottom: 1px solid #dce7f1;
+            background: #fff;
         }
-
         .sub-table tbody tr { transition: background 0.1s; }
-        .sub-table tbody tr:hover { background: white; }
-
+        .sub-table tbody tr:hover { background: #fff; }
         .sub-table tbody td {
-            padding: 0.4rem 0.6rem;
-            font-size: 0.7rem;
-            color: var(--gray-700);
-            border-bottom: 1px solid var(--gray-100);
+            padding: .4rem .6rem;
+            font-size: .7rem;
+            color: var(--slate-700);
+            border-bottom: 1px solid #e5edf5;
             vertical-align: middle;
         }
-
         .sub-table tbody tr:last-child td { border-bottom: none; }
-
-        .sub-table-wrap {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .sub-table .mono {
-            font-size: 0.68rem;
-        }
+        .sub-table-wrap { background: var(--white); border: 1px solid #dce7f1; border-radius: var(--radius-sm); overflow: hidden; }
+        .sub-table .mono { font-size: .68rem; }
 
         /* ── Footer totals ── */
         .tfoot-row td {
-            padding: 0.7rem 1.25rem;
-            background: linear-gradient(135deg, var(--gray-50) 0%, #F0F4F8 100%);
-            border-top: 2px solid var(--gray-200);
+            padding: .7rem 1.25rem;
+            background: linear-gradient(135deg, var(--slate-50) 0%, #F0F4F8 100%);
+            border-top: 2px solid #dce7f1;
             font-weight: 600;
-            font-size: 0.75rem;
+            font-size: .75rem;
         }
-
         .tfoot-label {
-            font-size: 0.65rem;
+            font-size: .65rem;
             font-weight: 700;
-            letter-spacing: 0.05em;
+            letter-spacing: .05em;
             text-transform: uppercase;
-            color: var(--gray-500);
+            color: var(--slate-500);
         }
 
         /* ── Status indicators ── */
@@ -556,42 +586,60 @@
             border-radius: 50%;
             margin-right: 4px;
         }
-
-        .status-dot.approved { background: var(--success); }
-        .status-dot.pending { background: var(--warning); }
-        .status-dot.credit { background: var(--danger); }
-        .status-dot.settled { background: var(--success); }
+        .status-dot.approved { background: var(--emerald); }
+        .status-dot.pending { background: var(--amber); }
+        .status-dot.credit { background: var(--rose); }
+        .status-dot.settled { background: var(--emerald); }
 
         /* ── Empty state ── */
-        .empty-state {
-            text-align: center;
-            padding: 3rem 2rem;
-            color: var(--gray-300);
-        }
+        .empty-state { text-align: center; padding: 2.5rem 1.5rem; color: var(--slate-400); }
+        .empty-state i { font-size: 2.2rem; margin-bottom: .6rem; opacity: .35; color: var(--slate-400); }
+        .empty-state p { font-size: .78rem; font-weight: 600; color: var(--slate-600); }
+        .empty-state small { font-size: .75rem; color: var(--slate-400); }
 
-        .empty-state i { font-size: 3rem; display: block; margin-bottom: 0.75rem; }
-        .empty-state p { font-size: 0.9rem; font-weight: 600; color: var(--gray-400); }
-        .empty-state small { font-size: 0.75rem; color: var(--gray-300); }
+        /* ── Alerts ── */
+        .alert {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .7rem .9rem;
+            border-radius: var(--radius);
+            margin-bottom: .85rem;
+            font-size: .78rem;
+            font-weight: 500;
+        }
+        .alert-success { background: var(--emerald-pale); color: #056f58; border-left: 3px solid var(--emerald); }
+        .alert-danger  { background: var(--rose-pale); color: #c9314a; border-left: 3px solid var(--rose); }
+        .close-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: inherit;
+            font-size: 1.05rem;
+            opacity: 0.6;
+            line-height: 1;
+            font-family: inherit;
+        }
+        .close-btn:hover { opacity: 1; }
 
         /* ── Responsive ── */
         @media (max-width: 1200px) {
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
         }
-
         @media (max-width: 768px) {
-            .wrap { padding: 1rem; }
+            .wrap { padding: .8rem; }
             .pg-header { flex-direction: column; gap: 1rem; text-align: center; }
             .stats-grid { grid-template-columns: 1fr; }
-            .data-table { font-size: 0.65rem; }
-            .data-table thead th { font-size: 0.55rem; padding: 0.4rem 0.4rem; }
-            .data-table tbody td { padding: 0.4rem 0.4rem; font-size: 0.65rem; }
-            .cell-shop strong { font-size: 0.7rem; }
-            .cell-value { font-size: 0.65rem; }
+            .data-table { font-size: .65rem; }
+            .data-table thead th { font-size: .55rem; padding: .4rem .4rem; }
+            .data-table tbody td { padding: .4rem .4rem; font-size: .65rem; }
+            .cell-shop strong { font-size: .7rem; }
+            .cell-value { font-size: .65rem; }
         }
 
         /* ── Print ── */
         @media print {
-            .sidebar, .pg-header, .filter-card, .btn-print, .btn-pay, .btn-expand, .btn-toggle-all { display: none !important; }
+            .sidebar, .pg-header, .filter-card, .btn-print, .btn-expand, .btn-toggle-all { display: none !important; }
             main { margin: 0 !important; padding: 0 !important; }
             .panel { box-shadow: none; }
             .details-inner { max-height: none !important; }
@@ -603,263 +651,264 @@
             from { opacity: 0; transform: translateY(16px); }
             to   { opacity: 1; transform: translateY(0); }
         }
-
         .animate-in { animation: fadeUp 0.45s ease both; }
 
         /* Compact number formatting */
-        .compact-num {
-            font-family: 'DM Mono', monospace;
-            font-size: 0.72rem;
-            font-weight: 500;
-        }
+        .compact-num { font-family: var(--mono); font-size: .72rem; font-weight: 500; }
     </style>
 </head>
 <body>
-        @include("sidenav")
-        <main class="main-content">
-            <div class="wrap">
+    @include("sidenav")
+    <main class="main-content">
+        <div class="wrap">
 
-                <!-- ── Header ── -->
-                <div class="pg-header animate-in">
-                    <div class="header-left">
-                        <div class="header-icon">
-                            <i class="bi bi-building-fill"></i>
-                        </div>
-                        <div class="header-title">
-                            <div class="header-eyebrow">@lang('messages.account_id_outgoing')</div>
-                            <h1>@lang('messages.main_store_report')</h1>
-                            <p><i class="bi bi-arrow-right-circle-fill"></i> @lang('messages.stock_transfers_to_shops')</p>
+            <!-- ── Header ── -->
+            <div class="pg-header animate-in">
+                <div class="header-left">
+                    <div class="header-icon"><i class="bi bi-building-fill"></i></div>
+                    <div class="header-title">
+                        <div class="header-eyebrow">@lang('messages.account_id_outgoing')</div>
+                        <h1>@lang('messages.main_store_report')</h1>
+                        <p><i class="bi bi-arrow-right-circle-fill"></i> @lang('messages.stock_transfers_to_shops')</p>
+                    </div>
+                </div>
+                <button class="btn-print" onclick="window.print()">
+                    <i class="bi bi-printer-fill"></i> @lang('messages.print')
+                </button>
+            </div>
+
+            <!-- ── Alerts ── -->
+            @if(session('success'))
+            <div class="alert alert-success">
+                <span>{{ session('success') }}</span>
+                <button class="close-btn" onclick="this.closest('.alert').remove()">×</button>
+            </div>
+            @endif
+            @if(session('error'))
+            <div class="alert alert-danger">
+                <span>{{ session('error') }}</span>
+                <button class="close-btn" onclick="this.closest('.alert').remove()">×</button>
+            </div>
+            @endif
+
+            <!-- ── Filters ── -->
+            <form method="GET" action="{{ url('mainStoreReport') }}" class="filter-card animate-in" style="animation-delay:.08s">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label"><i class="bi bi-calendar3"></i> @lang('messages.from_date')</label>
+                        <input type="date" name="date_from" class="filter-input" value="{{ $dateFrom }}">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label"><i class="bi bi-calendar3"></i> @lang('messages.to_date')</label>
+                        <input type="date" name="date_to" class="filter-input" value="{{ $dateTo }}">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label"><i class="bi bi-search"></i> Search</label>
+                        <input type="text" name="search" class="filter-input" placeholder="Search shop or item..." value="{{ $search ?? '' }}" id="reportSearch">
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn-filter">
+                            <i class="bi bi-funnel-fill"></i> @lang('messages.apply_filter')
+                        </button>
+                        <a href="{{ url('main-store-report') }}" class="btn-reset">
+                            <i class="bi bi-arrow-counterclockwise"></i> @lang('messages.reset')
+                        </a>
+                    </div>
+                </div>
+            </form>
+
+            <!-- ── Stats ── -->
+            <div class="stats-grid animate-in" style="animation-delay:.16s">
+                <div class="stat-card mc-navy">
+                    <div class="stat-inner">
+                        <div class="stat-icon mi-navy"><i class="bi bi-coin"></i></div>
+                        <div>
+                            <div class="stat-label">@lang('messages.total_requested')</div>
+                            <div class="stat-value">Tsh {{ number_format($grandTotals->value) }}</div>
+                            <div class="stat-sub"><i class="bi bi-box-seam"></i> @lang('messages.all_requests')</div>
                         </div>
                     </div>
-                    <button class="btn-print" onclick="window.print()">
-                        <i class="bi bi-printer-fill"></i>
-                        <span>@lang('messages.print')</span>
+                </div>
+                <div class="stat-card mc-emerald">
+                    <div class="stat-inner">
+                        <div class="stat-icon mi-emerald"><i class="bi bi-check-circle"></i></div>
+                        <div>
+                            <div class="stat-label">@lang('messages.approved_value')</div>
+                            <div class="stat-value">Tsh {{ number_format($grandTotals->approved) }}</div>
+                            <div class="stat-sub"><i class="bi bi-graph-up-arrow"></i> @lang('messages.processed')</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card mc-rose">
+                    <div class="stat-inner">
+                        <div class="stat-icon mi-rose"><i class="bi bi-credit-card"></i></div>
+                        <div>
+                            <div class="stat-label">@lang('messages.total_credit')</div>
+                            <div class="stat-value">Tsh {{ number_format($grandTotals->credit) }}</div>
+                            <div class="stat-sub"><i class="bi bi-hourglass-split"></i> @lang('messages.pending_payments')</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card mc-amber">
+                    <div class="stat-inner">
+                        <div class="stat-icon mi-amber"><i class="bi bi-clock-history"></i></div>
+                        <div>
+                            <div class="stat-label">@lang('messages.pending_approval')</div>
+                            <div class="stat-value">Tsh {{ number_format($grandTotals->value - $grandTotals->approved) }}</div>
+                            <div class="stat-sub"><i class="bi bi-exclamation-circle"></i> @lang('messages.awaiting')</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Main Table ── -->
+            <div class="panel animate-in" style="animation-delay:.24s">
+                <div class="panel-header">
+                    <div class="panel-header-left">
+                        <div class="panel-header-icon"><i class="bi bi-table"></i></div>
+                        <span class="panel-title">
+                            @lang('messages.daily_transfer_logs')
+                            <span class="tx-count">{{ count($reportRows) }} @lang('messages.transactions')</span>
+                        </span>
+                    </div>
+                    <button class="btn-toggle-all" id="toggleAllBtn" type="button" onclick="toggleAll()">
+                        <i class="bi bi-chevron-expand"></i> <span id="toggleAllLabel">@lang('messages.expand_all')</span>
                     </button>
                 </div>
 
-                <!-- ── Filters ── -->
-                <form method="GET" action="{{ url('mainStoreReport') }}" class="filter-card animate-in" style="animation-delay:.08s">
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-3">
-                            <label class="filter-label"><i class="bi bi-calendar3"></i> @lang('messages.from_date')</label>
-                            <input type="date" name="date_from" class="filter-input" value="{{ $dateFrom }}">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="filter-label"><i class="bi bi-calendar3"></i> @lang('messages.to_date')</label>
-                            <input type="date" name="date_to" class="filter-input" value="{{ $dateTo }}">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="filter-label"><i class="bi bi-search"></i> Search</label>
-                            <input type="text" name="search" class="filter-input" placeholder="Search shop or item..." value="{{ $search ?? '' }}" id="reportSearch">
-                        </div>
-                        <div class="col-md-3">
-                            <div style="display:flex; gap:.75rem; padding-top:.1rem; flex-wrap:wrap;">
-                                <button type="submit" class="btn-filter btn-filter-primary">
-                                    <i class="bi bi-funnel-fill"></i> @lang('messages.apply_filter')
-                                </button>
-                                <a href="{{ url('main-store-report') }}" class="btn-filter btn-filter-reset" style="text-decoration:none; border:1.5px solid var(--gray-200);">
-                                    <i class="bi bi-arrow-counterclockwise"></i> @lang('messages.reset')
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </form>
+                <div class="table-responsive">
+                    <table class="data-table" id="mainTable">
+                        <thead>
+                            <tr>
+                                <th style="min-width:75px;">@lang('messages.date')</th>
+                                <th style="min-width:130px;text-align:left;">@lang('messages.shop')</th>
+                                <th style="min-width:55px;">Items</th>
+                                <th style="min-width:85px;">Total</th>
+                                <th style="min-width:85px;">Approved</th>
+                                <th style="min-width:70px;">Rec. Qty</th>
+                                <th style="min-width:75px;">Rec. Val</th>
+                                <th style="min-width:55px;">Diff Qty</th>
+                                <th style="min-width:70px;">Diff Val</th>
+                                <th style="min-width:75px;">Credit</th>
+                                <th style="min-width:70px;">Cash</th>
+                                <th style="min-width:70px;">Sold</th>
+                                <th style="min-width:70px;">Payment</th>
+                                <th style="min-width:70px;">Return</th>
+                                <th style="min-width:85px;">Difference</th>
+                                <th style="min-width:60px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($reportRows as $row)
+                            <!-- Main Row -->
+                            <tr class="main-row">
+                                <td class="cell-date"><i class="bi bi-calendar3" style="color:var(--slate-300); margin-right:.2rem;font-size:0.6rem;"></i>{{ date('M-d-Y', strtotime($row->date)) }}</td>
+                                <td class="cell-shop"><strong>{{ $row->shop_name }}</strong><span>#{{ $row->shop_id }}</span></td>
+                                <td class="cell-value-num">{{ number_format($row->total_qty) }}</td>
+                                <td class="cell-value" style="color:var(--slate-800);">Tsh {{ number_format($row->total_value) }}</td>
+                                <td class="cell-value" style="color:var(--emerald);">Tsh {{ number_format($row->approved_request_value) }}</td>
+                                <td class="cell-value-num">{{ number_format($row->approved_receiving_qty) }}</td>
+                                <td class="cell-value" style="color:var(--slate-700);">Tsh {{ number_format($row->approved_receiving_value) }}</td>
+                                <td class="cell-value-num" style="color:var(--rose);">{{ number_format($row->approved_qty_diff) }}</td>
+                                <td class="cell-value" style="color:var(--rose);">Tsh {{ number_format($row->approved_value_diff) }}</td>
+                                <td class="cell-value" style="color:var(--rose);">Tsh {{ number_format($row->credit_value) }}</td>
+                                <td class="cell-value" style="color:var(--sky);">Tsh {{ number_format($row->cash_value) }}</td>
+                                <td class="cell-value" style="color:var(--sky);">Tsh {{ number_format(($row->shop_total_sales + $row->shop_discount) - $row->returned_value) }}</td>
+                                <td class="cell-value" style="color:var(--slate-700);">Tsh {{ number_format($row->paidcash_value) }}</td>
+                                <td class="cell-value" style="color:var(--slate-700);">Tsh {{ number_format($row->returned_value) }}</td>
+                                <td class="cell-value" style="color:var(--rose);font-size:0.7rem;">
+                                    @if (($row->credit_value - $row->paidcash_value) == 0)
+                                        <span class="badge badge-settled"><span class="status-dot settled"></span>Settled</span>
+                                    @else
+                                        Tsh {{ number_format( $row->credit_value - $row->paidcash_value ) }}
+                                    @endif
+                                </td>
+                                <td>
+                                    <button class="btn-expand" type="button" onclick="toggleRow(this, 'details-{{ $loop->index }}')" title="@lang('messages.toggle_item_details')">
+                                        <span class="expand-icon"><i class="bi bi-chevron-down"></i></span><span class="expand-label">@lang('messages.details')</span>
+                                    </button>
+                                </td>
+                            </tr>
 
-                <!-- ── Stats ── -->
-                <div class="stats-grid animate-in" style="animation-delay:.16s">
-                    <div class="stat-card">
-                        <div class="stat-accent-bar" style="background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);"></div>
-                        <div class="stat-bg-icon"><i class="bi bi-coin"></i></div>
-                        <div class="stat-label">@lang('messages.total_requested')</div>
-                        <div class="stat-value" style="color:var(--gray-900)">Tsh {{ number_format($grandTotals->value) }}</div>
-                        <div class="stat-sub"><i class="bi bi-box-seam"></i> @lang('messages.all_requests')</div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-accent-bar" style="background: linear-gradient(90deg, var(--success) 0%, var(--success-dark) 100%);"></div>
-                        <div class="stat-bg-icon"><i class="bi bi-check-circle"></i></div>
-                        <div class="stat-label">@lang('messages.approved_value')</div>
-                        <div class="stat-value" style="color:var(--success-dark)">Tsh {{ number_format($grandTotals->approved) }}</div>
-                        <div class="stat-sub"><i class="bi bi-graph-up-arrow"></i> @lang('messages.processed')</div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-accent-bar" style="background: linear-gradient(90deg, var(--danger) 0%, var(--danger-dark) 100%);"></div>
-                        <div class="stat-bg-icon"><i class="bi bi-credit-card"></i></div>
-                        <div class="stat-label">@lang('messages.total_credit')</div>
-                        <div class="stat-value" style="color:var(--danger-dark)">Tsh {{ number_format($grandTotals->credit) }}</div>
-                        <div class="stat-sub"><i class="bi bi-hourglass-split"></i> @lang('messages.pending_payments')</div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-accent-bar" style="background: linear-gradient(90deg, var(--warning) 0%, #E58600 100%);"></div>
-                        <div class="stat-bg-icon"><i class="bi bi-clock-history"></i></div>
-                        <div class="stat-label">@lang('messages.pending_approval')</div>
-                        <div class="stat-value" style="color:#B45309">Tsh {{ number_format($grandTotals->value - $grandTotals->approved) }}</div>
-                        <div class="stat-sub"><i class="bi bi-exclamation-circle"></i> @lang('messages.awaiting')</div>
-                    </div>
-                </div>
-
-                <!-- ── Main Table ── -->
-                <div class="panel animate-in" style="animation-delay:.24s">
-                    <div class="panel-header">
-                        <div class="panel-header-title">
-                            <i class="bi bi-table"></i>
-                            @lang('messages.daily_transfer_logs')
-                            <span class="tx-count">{{ count($reportRows) }} @lang('messages.transactions')</span>
-                        </div>
-                        <button class="btn-toggle-all" id="toggleAllBtn" type="button" onclick="toggleAll()">
-                            <i class="bi bi-chevron-expand"></i>
-                            <span id="toggleAllLabel">@lang('messages.expand_all')</span>
-                        </button>
-                    </div>
-
-                    <div class="table-responsive">
-                        <table class="data-table" id="mainTable">
-                            <thead>
-                                <tr>
-                                    <th style="min-width:75px;">@lang('messages.date')</th>
-                                    <th style="min-width:130px;text-align:left;">@lang('messages.shop')</th>
-                                    <th style="min-width:55px;">Items</th>
-                                    <th style="min-width:85px;">Total</th>
-                                    <th style="min-width:85px;">Approved</th>
-                                    <th style="min-width:70px;">Rec. Qty</th>
-                                    <th style="min-width:75px;">Rec. Val</th>
-                                    <th style="min-width:55px;">Diff Qty</th>
-                                    <th style="min-width:70px;">Diff Val</th>
-                                    <th style="min-width:75px;">Credit</th>
-                                    <th style="min-width:70px;">Cash</th>
-                                    <th style="min-width:70px;">Sold</th>
-                                    <th style="min-width:70px;">Payment</th>
-                                    <th style="min-width:70px;">Return</th>
-                                    <th style="min-width:85px;">Difference</th>
-                                    <th style="min-width:60px;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($reportRows as $row)
-                              
-                                <!-- Main Row -->
-                                <tr class="main-row">
-                                    <td class="cell-date">
-                                        <i class="bi bi-calendar3" style="color:var(--gray-300); margin-right:.2rem;font-size:0.6rem;"></i>{{ date('M-d-Y', strtotime($row->date)) }}
-                                    </td>
-                                    <td class="cell-shop">
-                                        <strong>{{ $row->shop_name }}</strong>
-                                        <span>#{{ $row->shop_id }}</span>
-                                    </td>
-                                    <td class="cell-value-num">{{ number_format($row->total_qty) }}</td>
-                                    <td class="cell-value" style="color:var(--gray-900);">Tsh {{ number_format($row->total_value) }}</td>
-                                    <td class="cell-value" style="color:var(--success-dark);">Tsh {{ number_format($row->approved_request_value) }}</td>
-                                    <td class="cell-value-num">{{ number_format($row->approved_receiving_qty) }}</td>
-                                    <td class="cell-value" style="color:var(--gray-700);">Tsh {{ number_format($row->approved_receiving_value) }}</td>
-                                    <td class="cell-value-num" style="color:var(--danger-dark);">{{ number_format($row->approved_qty_diff) }}</td>
-                                    <td class="cell-value" style="color:var(--danger-dark);">Tsh {{ number_format($row->approved_value_diff) }}</td>
-                                    <td class="cell-value" style="color:var(--danger-dark);">Tsh {{ number_format($row->credit_value) }}</td>
-                                    <td class="cell-value" style="color:var(--info);">Tsh {{ number_format($row->cash_value) }}</td>
-                                    <td class="cell-value" style="color:var(--info);">Tsh {{ number_format(($row->shop_total_sales + $row->shop_discount) - $row->returned_value) }}</td>
-                                    <td class="cell-value" style="color:var(--gray-700);">Tsh {{ number_format($row->paidcash_value) }}</td>
-                                    <td class="cell-value" style="color:var(--gray-700);">Tsh {{ number_format($row->returned_value) }}</td>
-                                    <td class="cell-value" style="color:var(--danger-dark);font-size:0.7rem;">
-                                        @if (($row->credit_value - $row->paidcash_value) == 0)
-                                            <span class="badge badge-settled"><span class="status-dot settled"></span>Settled</span>
-                                        @else
-                                            Tsh {{ number_format( $row->credit_value - $row->paidcash_value ) }}
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <button class="btn-expand" type="button"
-                                                onclick="toggleRow(this, 'details-{{ $loop->index }}')"
-                                                 title="@lang('messages.toggle_item_details')">
-                                              <span class="expand-icon"><i class="bi bi-chevron-down"></i></span>
-                                              <span class="expand-label">@lang('messages.details')</span>
-                                         </button>
-                                    </td>
-                                </tr>
-
-                                <!-- Details Row -->
-                                <tr class="details-row">
-                                    <td colspan="16">
-                                        <div class="details-inner" id="details-{{ $loop->index }}">
-                                            <div class="details-body">
-                                                <div class="details-header">
-                                                    <div class="details-title">
-                                                        <i class="bi bi-receipt"></i>
-                                                        @lang('messages.item_breakdown')
-                                                        <span class="details-count">{{ count($row->items) }} @lang('messages.items')</span>
-                                                    </div>
-                                                </div>
-                                                <div class="sub-table-wrap">
-                                                    <table class="sub-table">
-                                                        <thead>
-                                                            <tr>
-                                                                <th style="width:45%;">Product Name</th>
-                                                                <th style="width:15%;">Qty</th>
-                                                                <th style="width:20%;">Unit Price</th>
-                                                                <th style="width:20%;">Subtotal</th>
-                                                                <th style="width:20%;">Status</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            @foreach($row->items as $item)
-                                                            @php
-                                                                $theName = DB::table('products')->where('product_id', $item->productId)->value('name01');
-                                                            @endphp
-                                                            <tr>
-                                                                <td style="font-weight:500;font-size:0.7rem;">{{ $theName ?? 'N/A' }}</td>
-                                                                <td class="mono">{{ number_format($item->quantity) }}</td>
-                                                                <td class="mono">Tsh {{ number_format($item->price) }}</td>
-                                                                <td class="mono" style="font-weight:600;">Tsh {{ number_format($item->totalPrice) }}</td>
-                                                                <td>
-                                                                    @if($item->status == 'Approved')
-                                                                        <span class="badge badge-approved"><span class="status-dot approved"></span>Approved</span>
-                                                                    @else
-                                                                        <span class="badge badge-pending"><span class="status-dot pending"></span>Pending</span>
-                                                                    @endif
-                                                                </td>
-                                                            </tr>
-                                                            @endforeach
-                                                        </tbody>
-                                                    </table>
+                            <!-- Details Row -->
+                            <tr class="details-row">
+                                <td colspan="16">
+                                    <div class="details-inner" id="details-{{ $loop->index }}">
+                                        <div class="details-body">
+                                            <div class="details-header">
+                                                <div class="details-title">
+                                                    <i class="bi bi-receipt"></i> @lang('messages.item_breakdown')
+                                                    <span class="details-count">{{ count($row->items) }} @lang('messages.items')</span>
                                                 </div>
                                             </div>
+                                            <div class="sub-table-wrap">
+                                                <table class="sub-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th style="width:45%;">Product Name</th>
+                                                            <th style="width:15%;">Qty</th>
+                                                            <th style="width:20%;">Unit Price</th>
+                                                            <th style="width:20%;">Subtotal</th>
+                                                            <th style="width:20%;">Status</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach($row->items as $item)
+                                                        @php $theName = DB::table('products')->where('product_id', $item->productId)->value('name01'); @endphp
+                                                        <tr>
+                                                            <td style="font-weight:500;font-size:0.7rem;">{{ $theName ?? 'N/A' }}</td>
+                                                            <td class="mono">{{ number_format($item->quantity) }}</td>
+                                                            <td class="mono">Tsh {{ number_format($item->price) }}</td>
+                                                            <td class="mono" style="font-weight:600;">Tsh {{ number_format($item->totalPrice) }}</td>
+                                                            <td>
+                                                                @if($item->status == 'Approved')
+                                                                    <span class="badge badge-approved"><span class="status-dot approved"></span>Approved</span>
+                                                                @else
+                                                                    <span class="badge badge-pending"><span class="status-dot pending"></span>Pending</span>
+                                                                @endif
+                                                            </td>
+                                                        </tr>
+                                                        @endforeach
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
-                                    </td>
-                                </tr>
-
-                                @empty
-                                <tr>
-                                    <td colspan="16">
-                                        <div class="empty-state">
-                                            <i class="bi bi-inbox"></i>
-                                            <p>No requests found</p>
-                                            <small>Try adjusting your date filter</small>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @endforelse
-                            </tbody>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="16">
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <p>@lang('messages.no_requests_found')</p>
+                                        <small>@lang('messages.try_adjusting_date_filter')</small>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
 
                             @if(!empty($reportRows))
                             <tfoot>
                                 <tr class="tfoot-row">
                                     <td colspan="3" style="text-align:right;padding-right:1.5rem;">
-                                        <span class="tfoot-label">Grand Totals</span>
+                                        <span class="tfoot-label">@lang('messages.grand_totals')</span>
                                     </td>
-                                    <td class="mono" style="color:var(--gray-900);font-weight:700;">Tsh {{ number_format($grandTotals->value) }}</td>
-                                    <td class="mono" style="color:var(--success-dark);font-weight:700;">Tsh {{ number_format($grandTotals->approved) }}</td>
-                                    <td colspan="4" style="text-align:center;color:var(--gray-400);font-size:0.65rem;">—</td>
-                                    <td class="mono" style="color:var(--danger-dark);font-weight:700;">Tsh {{ number_format($grandTotals->credit) }}</td>
-                                    <td colspan="6" style="text-align:center;color:var(--gray-400);font-size:0.65rem;">—</td>
+                                    <td class="mono" style="color:var(--slate-800);font-weight:700;">Tsh {{ number_format($grandTotals->value) }}</td>
+                                    <td class="mono" style="color:var(--emerald);font-weight:700;">Tsh {{ number_format($grandTotals->approved) }}</td>
+                                    <td colspan="4" style="text-align:center;color:var(--slate-400);font-size:0.65rem;">—</td>
+                                    <td class="mono" style="color:var(--rose);font-weight:700;">Tsh {{ number_format($grandTotals->credit) }}</td>
+                                    <td colspan="6" style="text-align:center;color:var(--slate-400);font-size:0.65rem;">—</td>
                                 </tr>
                             </tfoot>
                             @endif
                         </table>
                     </div>
                 </div>
-
             </div>
-        </main>
+
+        </div>
+    </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -867,13 +916,10 @@
     function toggleRow(btn, id) {
         const panel = document.getElementById(id);
         const isOpen = panel.classList.contains('open');
-
         panel.classList.toggle('open', !isOpen);
         btn.classList.toggle('active', !isOpen);
-
         const label = btn.querySelector('.expand-label');
         if (label) label.textContent = isOpen ? 'Details' : 'Hide';
-
         syncToggleAllLabel();
     }
 
@@ -882,40 +928,27 @@
 
     function toggleAll() {
         allExpanded = !allExpanded;
-
-        document.querySelectorAll('.details-inner').forEach(panel => {
-            panel.classList.toggle('open', allExpanded);
-        });
-
+        document.querySelectorAll('.details-inner').forEach(panel => panel.classList.toggle('open', allExpanded));
         document.querySelectorAll('.btn-expand').forEach(btn => {
             btn.classList.toggle('active', allExpanded);
             const label = btn.querySelector('.expand-label');
             if (label) label.textContent = allExpanded ? 'Hide' : 'Details';
         });
-
         const lbl = document.getElementById('toggleAllLabel');
         if (lbl) lbl.textContent = allExpanded ? 'Collapse All' : 'Expand All';
-
         const icon = document.querySelector('#toggleAllBtn i');
-        if (icon) {
-            icon.className = allExpanded ? 'bi bi-chevron-contract' : 'bi bi-chevron-expand';
-        }
+        if (icon) icon.className = allExpanded ? 'bi bi-chevron-contract' : 'bi bi-chevron-expand';
     }
 
     /* Keep "Expand All" label in sync when rows toggled individually */
     function syncToggleAllLabel() {
         const panels = document.querySelectorAll('.details-inner');
         const openCount = document.querySelectorAll('.details-inner.open').length;
-
         allExpanded = (openCount === panels.length && panels.length > 0);
-
         const lbl = document.getElementById('toggleAllLabel');
         if (lbl) lbl.textContent = allExpanded ? 'Collapse All' : 'Expand All';
-
         const icon = document.querySelector('#toggleAllBtn i');
-        if (icon) {
-            icon.className = allExpanded ? 'bi bi-chevron-contract' : 'bi bi-chevron-expand';
-        }
+        if (icon) icon.className = allExpanded ? 'bi bi-chevron-contract' : 'bi bi-chevron-expand';
     }
 
     /* ── Staggered entrance for stat cards ── */

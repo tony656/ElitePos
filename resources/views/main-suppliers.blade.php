@@ -3,55 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>{{config("app.name")}} — Supplier Management</title>
-
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@lang('messages.supplier_management') — {{ config("app.name") }}</title>
     @include("links")
     
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.0/font/bootstrap-icons.min.css" rel="stylesheet">
-
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
         :root {
-            --navy:         #0B1E3D;
-            --navy-mid:     #112952;
-            --navy-light:   #1A3A6B;
-            --amber:        var(--theme-primary);
-            --amber-pale:   #FEF3C7;
-            --emerald:      #059669;
-            --emerald-pale: #D1FAE5;
-            --rose:         #E11D48;
-            --rose-pale:    #FFE4E6;
-            --violet:       #7C3AED;
-            --violet-pale:  #EDE9FE;
-            --sky:          #0284C7;
-            --sky-pale:     #E0F2FE;
-            --slate-50:     #F8FAFC;
-            --slate-100:    #F1F5F9;
-            --slate-200:    #E2E8F0;
-            --slate-300:    #CBD5E1;
-            --slate-400:    #94A3B8;
-            --slate-500:    #64748B;
-            --slate-600:    #475569;
-            --slate-700:    #334155;
-            --slate-800:    #1E293B;
-            --white:        #FFFFFF;
-
-            --font:   'Sora', system-ui, sans-serif;
-            --mono:   'JetBrains Mono', monospace;
-            --r:      8px;
-            --r-lg:   13px;
-            --r-xl:   16px;
-            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
-            --shadow-md: 0 4px 12px rgba(11,30,61,0.08);
-            --shadow-lg: 0 12px 32px rgba(11,30,61,0.12);
+            --navy:         #084b87;
+            --navy-mid:     #0756a6;
+            --navy-light:   #0b66b2;
+            --amber:        #0b65b1;
+            --amber-pale:   #e8f2fc;
+            --emerald:      #07866b;
+            --emerald-pale: #e5f7f1;
+            --rose:         #e5485d;
+            --rose-pale:    #fff0f1;
+            --violet:       #7844d6;
+            --violet-pale:  #f1ebff;
+            --sky:          #0874c5;
+            --sky-pale:     #e8f3ff;
+            --slate-50:     #f5f9fd;
+            --slate-100:    #edf3f9;
+            --slate-200:    #dce7f1;
+            --slate-300:    #c5d5e5;
+            --slate-400:    #8da4bb;
+            --slate-500:    #607b96;
+            --slate-600:    #45627e;
+            --slate-700:    #2d4c69;
+            --slate-800:    #183a5a;
+            --white:        #ffffff;
+            --font:         'DM Sans', system-ui, sans-serif;
+            --mono:         'DM Mono', monospace;
+            --radius:       8px;
+            --radius-sm:    6px;
+            --shadow-sm:    0 2px 8px rgba(8, 61, 108, .06);
+            --shadow-md:    0 5px 16px rgba(8, 61, 108, .09);
+            --shadow-lg:    0 10px 28px rgba(8, 61, 108, .13);
         }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: var(--font);
-            background: #ECF0F8;
+            background: #f3f7fb;
             color: var(--slate-800);
             min-height: 100vh;
             font-size: 14px;
@@ -59,1268 +55,956 @@
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: var(--slate-100); border-radius: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
 
-        /* ── Layout ── */
-        .wrap { padding: 1.5rem 1.75rem 3rem; max-width: 1600px; margin: 0 auto; }
+        .wrap { padding: 1.1rem 1.25rem 1.5rem; max-width: 1800px; margin: 0 auto; }
 
-        /* ── Animations ── */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-10px); }
-            to   { opacity: 1; transform: translateX(0); }
-        }
-        .au  { animation: fadeUp 0.4s ease both; }
-        .au1 { animation-delay: 0.05s; }
-        .au2 { animation-delay: 0.12s; }
-        .au3 { animation-delay: 0.19s; }
-        .au4 { animation-delay: 0.26s; }
-        .au5 { animation-delay: 0.33s; }
-
-        /* ══════════════════════════════════════
-           PAGE HEADER
-        ══════════════════════════════════════ */
+        /* ── Page header ── */
         .pg-header {
-            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
-            border-radius: var(--r-xl);
-            padding: 1.4rem 2rem;
-            margin-bottom: 2rem;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            padding: .25rem 0 .9rem;
+            margin-bottom: .55rem;
+            box-shadow: none;
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
-            position: relative;
-            overflow: hidden;
-            box-shadow: var(--shadow-md);
-        }
-        /* Decorative elements */
-        .pg-header::before {
-            content: '⚡';
-            position: absolute;
-            bottom: -30px;
-            right: -20px;
-            font-size: 140px;
-            opacity: 0.03;
-            pointer-events: none;
-            transform: rotate(-15deg);
-        }
-        .pg-header::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -10%;
-            width: 200px;
-            height: 200px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .pg-left { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
-
-        .back-btn {
-            width: 38px;
-            height: 38px;
-            flex-shrink: 0;
-            border-radius: var(--r);
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            display: flex;
             align-items: center;
-            justify-content: center;
-            color: rgba(255,255,255,0.8);
-            text-decoration: none;
-            font-size: 16px;
-            transition: all 0.2s ease;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: relative;
+            overflow: visible;
         }
-        .back-btn:hover {
-            background: rgba(255,255,255,0.2);
-            color: var(--white);
-            transform: translateX(-2px);
-        }
+        .pg-header::before, .pg-header::after { display: none; }
+
+        .pg-left { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
 
         .header-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--r-lg);
-            background: linear-gradient(135deg, var(--amber) 0%, #FBBF24 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            color: var(--navy);
+            width: 30px; height: 30px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; background: rgba(8,75,135,0.08); color: var(--navy-light);
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(245,158,11,0.3);
         }
 
-        .pg-title-text h1 {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--white);
-            letter-spacing: -0.3px;
-            line-height: 1.2;
-            margin: 0;
-        }
-        .pg-title-text p {
-            font-size: 12px;
-            color: rgba(255,255,255,0.6);
-            margin: 4px 0 0;
-        }
+        .pg-title-text h1 { font-size: 1.42rem; font-weight: 700; color: #064b86; letter-spacing: -0.35px; margin: 0; display: flex; align-items: center; gap: 0.35rem; }
+        .pg-title-text h1 span { color: #0871c2; }
+        .pg-title-text p  { font-size: .78rem; color: #647f99; font-weight: 400; letter-spacing: 0.01em; margin-top: 1px; }
 
-        .pg-right { display: flex; gap: 10px; align-items: center; position: relative; z-index: 1; }
+        .pg-right { display: flex; gap: 8px; align-items: center; position: relative; z-index: 1; flex-wrap: wrap; }
 
-        .btn-amber {
+        /* ── Buttons ── */
+        .btn-header {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 10px 20px;
-            border-radius: var(--r-lg);
-            background: linear-gradient(135deg, var(--amber) 0%, #FBBF24 100%);
-            color: var(--navy);
-            font-family: var(--font);
-            font-size: 13px;
-            font-weight: 700;
-            border: none;
-            cursor: pointer;
-            text-decoration: none;
-            box-shadow: 0 4px 14px rgba(245,158,11,0.4);
-            transition: all 0.2s ease;
-        }
-        .btn-amber:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(245,158,11,0.5);
-            color: var(--navy);
-        }
-        .btn-amber:active { transform: translateY(0); }
-
-        .btn-ghost {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 9px 16px;
-            border-radius: var(--r-lg);
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: rgba(255,255,255,0.8);
-            font-family: var(--font);
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
-        }
-        .btn-ghost:hover {
-            background: rgba(255,255,255,0.15);
-            color: var(--white);
-            transform: translateY(-1px);
-        }
-
-        /* ══════════════════════════════════════
-           FILTER SECTION
-        ══════════════════════════════════════ */
-        .filter-section {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 1rem;
-            margin-bottom: 1.75rem;
-            align-items: end;
-        }
-        @media (max-width: 768px) {
-            .filter-section {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .search-bar {
-            background: var(--white);
-            border: 1.5px solid var(--slate-200);
-            border-radius: var(--r-lg);
-            padding: 0.85rem 1.2rem;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: all 0.2s ease;
-            box-shadow: var(--shadow-sm);
-        }
-        .search-bar:focus-within {
-            border-color: var(--navy-light);
-            box-shadow: 0 0 0 4px rgba(26,58,107,0.08), var(--shadow-sm);
-        }
-        .search-bar i {
-            color: var(--slate-400);
-            font-size: 16px;
-            flex-shrink: 0;
-        }
-        .search-bar input {
-            flex: 1;
-            border: none;
-            outline: none;
-            background: transparent;
-            font-family: var(--font);
-            font-size: 13.5px;
-            color: var(--slate-800);
-        }
-        .search-bar input::placeholder {
-            color: var(--slate-400);
-        }
-        .search-count {
-            font-size: 12px;
-            color: var(--slate-500);
-            background: var(--slate-100);
-            border-radius: 20px;
-            padding: 4px 12px;
-            font-family: var(--mono);
-            flex-shrink: 0;
-            font-weight: 500;
-        }
-        .btn-clear {
-            font-size: 12px;
+            gap: 0.5rem;
+            padding: .58rem 1rem;
+            font-size: .78rem;
             font-weight: 600;
-            padding: 6px 14px;
-            background: var(--slate-100);
-            border: 1px solid var(--slate-200);
-            border-radius: var(--r);
+            background: #0866b2;
+            color: #fff;
+            border: 1px solid #0866b2;
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 3px 8px rgba(8, 102, 178, .18);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.01em;
+        }
+        .btn-header:hover { background: #064f91; border-color: #064f91; color: #fff; transform: translateY(-1px); }
+        .btn-header:active { transform: translateY(0); }
+        .btn-header-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: .58rem 1rem;
+            font-size: .78rem;
+            font-weight: 600;
+            background: transparent;
             color: var(--slate-600);
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
             cursor: pointer;
-            transition: all 0.15s;
-            flex-shrink: 0;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.01em;
         }
-        .btn-clear:hover {
-            background: var(--slate-200);
-            color: var(--slate-800);
-            transform: scale(0.98);
-        }
+        .btn-header-outline:hover { background: #eff6ff; border-color: #0b68b4; color: #0756a6; }
 
-        .shop-filter-card {
-            background: var(--white);
-            border: 1.5px solid var(--slate-200);
-            border-radius: var(--r-lg);
-            padding: 0.85rem 1.2rem;
-            box-shadow: var(--shadow-sm);
-            transition: all 0.2s;
-        }
-        .shop-filter-card:focus-within {
-            border-color: var(--navy-light);
-            box-shadow: 0 0 0 4px rgba(26,58,107,0.08);
-        }
-        .shop-filter-card label {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--slate-500);
-            margin-bottom: 6px;
-            display: block;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-        }
-        .shop-filter-card select {
-            width: 100%;
-            border: none;
-            outline: none;
-            background: transparent;
-            font-family: var(--font);
-            font-size: 13.5px;
-            color: var(--slate-800);
-            cursor: pointer;
-            padding: 0;
-        }
-
-        /* ══════════════════════════════════════
-           STATS GRID
-        ══════════════════════════════════════ */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 1.25rem;
-            margin-bottom: 2rem;
-        }
-        @media (max-width: 900px) {
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 540px) {
-            .stats-grid { grid-template-columns: 1fr; }
-        }
-
-        .stat-card {
-            background: var(--white);
-            border: 1.5px solid var(--slate-200);
-            border-radius: var(--r-xl);
-            padding: 1.3rem 1.4rem;
-            box-shadow: var(--shadow-sm);
-            position: relative;
-            overflow: hidden;
-            transition: all 0.25s ease;
-            cursor: pointer;
-        }
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: var(--sc);
-        }
-        .stat-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .sc-navy    { --sc: var(--navy); }
-        .sc-emerald { --sc: var(--emerald); }
-        .sc-sky     { --sc: var(--sky); }
-        .sc-amber   { --sc: var(--amber); }
-
-        .stat-inner { display: flex; align-items: center; gap: 14px; }
-        .stat-icon-wrap {
-            width: 48px;
-            height: 48px;
-            border-radius: var(--r-lg);
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-        }
-        .si-navy    { background: linear-gradient(135deg, rgba(11,30,61,0.08) 0%, rgba(11,30,61,0.04) 100%); color: var(--navy); }
-        .si-emerald { background: linear-gradient(135deg, var(--emerald-pale) 0%, #A7F3D0 100%); color: var(--emerald); }
-        .si-sky     { background: linear-gradient(135deg, var(--sky-pale) 0%, #BAE6FD 100%); color: var(--sky); }
-        .si-amber   { background: linear-gradient(135deg, var(--amber-pale) 0%, #FDE68A 100%); color: var(--amber); }
-
-        .stat-body { flex: 1; }
-        .stat-label {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-            color: var(--slate-500);
-            margin-bottom: 6px;
-        }
-        .stat-value {
-            font-family: var(--mono);
-            font-size: 26px;
-            font-weight: 600;
-            color: var(--navy);
-            letter-spacing: -0.5px;
-            line-height: 1;
-        }
-
-        /* ══════════════════════════════════════
-           PANEL / TABLE
-        ══════════════════════════════════════ */
-        .panel {
-            background: var(--white);
-            border: 1.5px solid var(--slate-200);
-            border-radius: var(--r-xl);
-            box-shadow: var(--shadow-sm);
-            overflow: hidden;
-            transition: box-shadow 0.2s;
-        }
-        .panel:hover {
-            box-shadow: var(--shadow-md);
-        }
-
-        .panel-head {
+        /* ── Alerts ── */
+        .alert {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 1.2rem 1.6rem;
-            border-bottom: 2px solid var(--slate-100);
-            background: linear-gradient(to bottom, var(--slate-50) 0%, var(--white) 100%);
-            gap: 1rem;
-            flex-wrap: wrap;
+            padding: .7rem .9rem;
+            border-radius: var(--radius);
+            margin-bottom: .85rem;
+            font-size: .78rem;
+            font-weight: 500;
         }
-        .panel-head-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+        .alert-success { background: var(--emerald-pale); color: #056f58; border-left: 3px solid var(--emerald); }
+        .alert-danger  { background: var(--rose-pale); color: #c9314a; border-left: 3px solid var(--rose); }
+        .close-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: inherit;
+            font-size: 1.05rem;
+            opacity: 0.6;
+            line-height: 1;
+            font-family: inherit;
         }
-        .panel-head-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: var(--r);
-            background: linear-gradient(135deg, rgba(11,30,61,0.08) 0%, rgba(11,30,61,0.04) 100%);
-            color: var(--navy-light);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-        }
-        .panel-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--navy);
-        }
-        .result-pill {
-            font-size: 11px;
-            font-weight: 600;
-            font-family: var(--mono);
-            background: var(--slate-200);
-            color: var(--slate-700);
-            padding: 3px 10px;
-            border-radius: 20px;
-        }
+        .close-btn:hover { opacity: 1; }
 
-        .panel-tools { display: flex; gap: 8px; align-items: center; }
-        .tool-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: var(--r);
-            border: 1.5px solid var(--slate-200);
+        /* ── Filters ── */
+        .filters-card {
             background: var(--white);
-            color: var(--slate-600);
-            font-size: 14px;
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 7px rgba(8, 61, 108, .045);
+            padding: .8rem .95rem;
+            margin-bottom: .8rem;
+        }
+        .filters-row {
+            display: flex;
+            gap: .7rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .filter-group { flex: 1; min-width: 140px; }
+        .filter-label {
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--slate-500);
+            margin-bottom: .4rem;
+        }
+        .filter-ctrl {
+            width: 100%;
+            font-family: var(--font);
+            font-size: .78rem;
+            padding: .58rem .8rem .58rem 2.35rem;
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
+            background: #fff;
+            color: var(--slate-800);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            font-family: inherit;
+        }
+        .filter-ctrl:focus {
+            border-color: #0b68b4;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11,104,180,.09);
+        }
+        .filter-input::placeholder { color: var(--slate-400); }
+        select.filter-ctrl {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%238da4bb' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3E/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.7rem center;
+            padding-right: 2.25rem;
+            cursor: pointer;
+        }
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding-bottom: 1px;
+            flex-shrink: 0;
+        }
+        .btn-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: .55rem .9rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: .8rem;
+            font-weight: 600;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s ease;
-            text-decoration: none;
+            gap: 0.45rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            letter-spacing: 0.01em;
+            background: #0866b2;
+            color: #fff;
         }
-        .tool-btn:hover {
-            background: var(--slate-100);
-            color: var(--navy);
-            transform: scale(1.05);
-            border-color: var(--slate-300);
+        .btn-filter:hover:not(:disabled) { background: #064f91; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(8,102,178,.25); }
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: .55rem .9rem;
+            border-radius: var(--radius);
+            border: 1px solid #d4e1ed;
+            background: transparent;
+            font-family: inherit;
+            font-size: .78rem;
+            color: var(--slate-600);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-reset:hover { background: #eff6ff; border-color: #0b68b4; color: #0756a6; }
+
+        /* ── Metrics ── */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .7rem;
+            margin-bottom: .85rem;
+        }
+        @media (max-width: 900px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) { .metrics-grid { grid-template-columns: 1fr; } }
+
+        .metric-card {
+            background: var(--white);
+            border: 1px solid #dce8f3;
+            border-radius: var(--radius);
+            padding: .8rem .95rem;
+            box-shadow: none;
+            animation: none;
+        }
+        .metric-card::before { display: none; }
+        .metric-card::after { width: 90px; height: 90px; opacity: .25; }
+        .metric-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .metric-inner { display: flex; align-items: center; gap: .8rem; }
+        .metric-icon {
+            width: 30px; height: 30px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; flex-shrink: 0;
+        }
+        .mi-emerald { background: var(--emerald-pale); color: var(--emerald); }
+        .mi-navy    { background: rgba(8,75,135,0.08); color: var(--navy-light); }
+        .mi-amber   { background: var(--amber-pale); color: var(--amber); }
+        .mi-violet  { background: var(--violet-pale); color: var(--violet); }
+        .mi-rose    { background: var(--rose-pale); color: var(--rose); }
+        .mi-blue    { background: var(--sky-pale); color: var(--sky); }
+        .mc-emerald { --mc: var(--emerald); }
+        .mc-navy    { --mc: var(--navy); }
+        .mc-amber   { --mc: var(--amber); }
+        .mc-violet  { --mc: var(--violet); }
+        .mc-rose    { --mc: var(--rose); }
+        .mc-blue    { --mc: var(--sky); }
+        .metric-label {
+            font-size: .68rem;
+            font-weight: 700;
+            color: #59748f;
+            text-transform: none;
+            letter-spacing: 0;
+            margin-bottom: .18rem;
+        }
+        .metric-value {
+            font-family: var(--font);
+            font-size: 1.45rem;
+            color: #084b87;
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: -.35px;
+        }
+        .metric-sub {
+            font-size: 10px;
+            color: var(--slate-400);
+            margin-top: 2px;
+        }
+
+        /* ── Panel / Table ── */
+        .panel {
+            background: var(--white);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 7px rgba(8, 61, 108, .045);
+            overflow: hidden;
+        }
+        .panel-head {
+            padding: .75rem .9rem;
+            background: #fff;
+            border-bottom: 1px solid #dce7f1;
+        }
+        .panel-head-left { display: flex; align-items: center; gap: .6rem; }
+        .panel-head-icon {
+            width: 30px; height: 30px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; background: rgba(8,75,135,0.08); color: var(--navy-light);
+            flex-shrink: 0;
+        }
+        .panel-title { font-size: .96rem; font-weight: 700; color: #084b87; margin: 0; }
+        .panel-title::before {
+            content: '';
+            width: 3px; height: 17px;
+            background: #0b68b4;
+            border-radius: 2px;
+            display: inline-block;
+            margin-right: .4rem;
+        }
+        .shop-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: .72rem;
+            font-weight: 600;
+            padding: .22rem .55rem;
+            background: #edf3f9;
+            color: var(--slate-500);
+            border-radius: 20px;
+            margin-left: auto;
         }
 
         /* Table */
         .tbl-wrap {
             overflow-x: auto;
-            max-height: 600px;
-            overflow-y: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid #e5edf5;
         }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
+        table { width: 100%; border-collapse: collapse; font-size: .76rem; min-width: 1000px; }
         thead th {
-            background: var(--navy);
-            color: rgba(255,255,255,0.7);
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            padding: 14px 16px;
+            background: #07569b;
+            color: #fff;
+            font-size: .66rem;
+            font-weight: 600;
+            letter-spacing: .015em;
+            padding: .62rem .68rem;
+            border: 1px solid rgba(255,255,255,.13);
             white-space: nowrap;
-            border: none;
-            position: sticky;
-            top: 0;
-            z-index: 10;
+            text-align: left;
         }
-
-        tbody tr {
-            border-bottom: 1px solid var(--slate-100);
-            transition: all 0.15s ease;
+        thead th:last-child { text-align: right; }
+        tbody td {
+            padding: .52rem .68rem;
+            border: 1px solid #e5edf5;
+            color: #244866;
+            font-size: .74rem;
+            vertical-align: middle;
         }
-        tbody tr:last-child { border-bottom: none; }
-        tbody tr:hover {
-            background: linear-gradient(90deg, #F8FAFF 0%, var(--white) 100%);
-            transform: scale(1.001);
-        }
+        tbody tr:nth-child(even) td { background: #f8fbfe; }
+        tbody tr:hover td { background: #edf6ff; }
+        td.text-right { text-align: right; }
 
-        td { padding: 14px 16px; vertical-align: middle; }
-
-        .idx {
-            font-size: 12px;
-            color: var(--slate-500);
-            font-family: var(--mono);
-            font-weight: 500;
-        }
-
-        .vendor-avatar {
-            width: 38px;
-            height: 38px;
+        .cust-cell { display: flex; align-items: center; gap: .6rem; }
+        .cust-avatar {
+            width: 30px; height: 30px;
             border-radius: 50%;
             flex-shrink: 0;
-            background: linear-gradient(135deg, var(--navy-mid) 0%, var(--navy-light) 100%);
-            color: rgba(255,255,255,0.95);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            font-weight: 700;
-            box-shadow: 0 2px 8px rgba(11,30,61,0.15);
+            background: var(--navy-light);
+            color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .78rem; font-weight: 700;
         }
-        .vendor-cell { display: flex; align-items: center; gap: 12px; }
-        .vendor-name {
-            font-weight: 700;
-            color: var(--navy);
-            font-size: 13.5px;
-            margin-bottom: 2px;
-        }
-        .vendor-loc {
-            font-size: 11px;
-            color: var(--slate-500);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .vendor-loc i {
-            font-size: 10px;
-        }
+        .cust-name { font-weight: 600; color: #164a78; font-size: .76rem; }
+        .cust-loc { font-size: .68rem; color: var(--slate-500); }
 
-        .contact-val {
-            font-size: 13px;
-            color: var(--slate-700);
-            font-family: var(--mono);
-        }
+        .num { font-variant-numeric: tabular-nums; font-weight: 500; }
+        .num.fw6 { font-weight: 600; }
 
-        .type-badge {
+        /* Biz badges */
+        .biz-badge {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 4px 12px;
+            gap: .3rem;
+            font-size: .68rem;
+            font-weight: 700;
+            padding: .22rem .55rem;
             border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            white-space: nowrap;
         }
-        .type-badge i { font-size: 11px; }
-        .tb-wholesale    { background: var(--sky-pale);     color: var(--sky); }
-        .tb-manufacturer { background: var(--violet-pale);  color: var(--violet); }
-        .tb-distributor  { background: var(--emerald-pale); color: var(--emerald); }
-        .tb-retailer     { background: var(--amber-pale);   color: #92400e; }
-        .tb-default      { background: var(--slate-100);    color: var(--slate-600); }
+        .biz-badge.wholesale   { background: var(--sky-pale);     border-color: #7DD3FC; color: #0C4A6E; }
+        .biz-badge.manufacturer { background: var(--emerald-pale); border-color: #86EFAC; color: #15803D; }
+        .biz-badge.distributor  { background: var(--amber-pale);   border-color: #FCD34D; color: #92400E; }
+        .biz-badge.retailer     { background: var(--violet-pale);  border-color: #E9D5FF; color: #6B21A8; }
 
-        .credit-pos {
-            font-family: var(--mono);
-            font-weight: 700;
-            color: var(--emerald);
-            font-size: 13px;
-        }
-        .credit-nil {
-            font-family: var(--mono);
-            font-weight: 500;
-            color: var(--slate-400);
-            font-size: 13px;
+        .credit-amt { font-family: var(--mono); font-weight: 500; color: var(--navy); font-size: .74rem; }
+        .sales-amt  { font-family: var(--mono); font-weight: 500; color: var(--slate-700); font-size: .74rem; }
+
+        /* Account badge */
+        .account-badge {
+            display: inline-flex; align-items: center;
+            font-size: .68rem; font-weight: 600;
+            padding: .22rem .55rem; border-radius: 5px;
+            background: var(--slate-100);
+            color: var(--slate-600);
+            border: 1px solid var(--slate-200);
         }
 
         /* Action buttons */
-        .action-btns {
-            display: flex;
-            gap: 8px;
-            justify-content: flex-end;
-        }
+        .action-cell { display: flex; gap: .28rem; justify-content: center; flex-wrap: wrap; }
         .act-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: var(--r);
-            background: var(--white);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border: 1.5px solid;
-        }
-        .ab-view   { border-color: var(--sky);     color: var(--sky); }
-        .ab-edit   { border-color: var(--amber);   color: var(--amber); }
-        .ab-delete { border-color: var(--rose);    color: var(--rose); }
-        .ab-view:hover {
-            background: var(--sky-pale);
-            transform: translateY(-2px);
-            box-shadow: 0 2px 8px rgba(2,132,199,0.2);
-        }
-        .ab-edit:hover {
-            background: var(--amber-pale);
-            transform: translateY(-2px);
-            box-shadow: 0 2px 8px rgba(245,158,11,0.2);
-        }
-        .ab-delete:hover {
-            background: var(--rose-pale);
-            transform: translateY(-2px);
-            box-shadow: 0 2px 8px rgba(225,29,72,0.2);
-        }
-
-        /* Bottom CTA */
-        .panel-footer {
-            padding: 1.3rem 1.6rem;
-            border-top: 2px solid var(--slate-100);
-            display: flex;
-            justify-content: center;
-            background: var(--slate-50);
-        }
-
-        /* Empty state */
-        .empty-state {
-            text-align: center;
-            padding: 4rem 2rem;
-            color: var(--slate-400);
-        }
-        .empty-state i {
-            font-size: 4rem;
-            display: block;
-            margin-bottom: 1rem;
-            opacity: 0.3;
-        }
-        .empty-state h4 {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--slate-600);
-            margin-bottom: 8px;
-        }
-        .empty-state p {
-            font-size: 13px;
-            margin-bottom: 1.5rem;
-            color: var(--slate-500);
-        }
-
-        /* ══════════════════════════════════════
-           MODAL STYLES (Fixed)
-        ══════════════════════════════════════ */
-        .modal.fade .modal-dialog {
-            transform: scale(0.9) translateY(-50px);
-            transition: transform 0.25s ease-out, opacity 0.2s ease-out;
-        }
-        .modal.show .modal-dialog {
-            transform: scale(1) translateY(0);
-        }
-        .modal-content {
-            border: none;
-            border-radius: var(--r-xl);
-            overflow: hidden;
-            box-shadow: var(--shadow-lg);
-        }
-
-        .modal-header {
-            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
-            padding: 1.2rem 1.6rem;
-            border-bottom: none;
-        }
-        .modal-header .modal-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .modal-header .modal-title i {
-            width: 34px;
-            height: 34px;
-            border-radius: var(--r);
-            background: var(--amber);
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            color: var(--navy);
-            font-size: 16px;
+            gap: .25rem;
+            font-size: .78rem; font-weight: 600;
+            padding: .35rem .7rem;
+            border-radius: 6px; border: 1.5px solid;
+            cursor: pointer; transition: all 0.15s;
+            background: transparent;
         }
-        .modal-header h5 {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--white);
-            margin: 0;
-        }
-        .modal-header .btn-close {
-            filter: brightness(0) invert(1);
-            opacity: 0.7;
-            transition: opacity 0.2s;
-        }
-        .modal-header .btn-close:hover {
-            opacity: 1;
-        }
+        .act-btn i { font-size: .72rem; }
+        .act-btn:hover { transform: scale(1.05); }
+        .act-btn-view   { border-color: var(--sky);  color: var(--sky); }
+        .act-btn-view:hover   { background: var(--sky-pale);  transform: scale(1.05); }
+        .act-btn-delete { border-color: var(--rose); color: var(--rose); }
+        .act-btn-delete:hover { background: var(--rose-pale); transform: scale(1.05); }
 
-        .modal-body {
-            padding: 1.8rem;
-            background: var(--white);
-        }
+        /* Empty state */
+        .empty-state { text-align: center; padding: 2.5rem 1.5rem; color: var(--slate-400); }
+        .empty-icon { font-size: 2.2rem; margin-bottom: .6rem; opacity: .35; color: var(--slate-400); }
+        .empty-state-title { font-size: .9rem; font-weight: 600; color: var(--slate-600); margin-bottom: .4rem; }
+        .empty-state p  { font-size: .78rem; color: var(--slate-400); margin-bottom: 1rem; }
 
-        .field-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 16px;
+        /* ── Alerts ── */
+        .alert {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .7rem .9rem;
+            border-radius: var(--radius);
+            margin-bottom: .85rem;
+            font-size: .78rem;
+            font-weight: 500;
         }
-        @media (max-width: 560px) {
-            .field-row { grid-template-columns: 1fr; gap: 12px; }
+        .alert-success { background: var(--emerald-pale); color: #056f58; border-left: 3px solid var(--emerald); }
+        .alert-danger  { background: var(--rose-pale); color: #c9314a; border-left: 3px solid var(--rose); }
+        .close-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: inherit;
+            font-size: 1.05rem;
+            opacity: 0.6;
+            line-height: 1;
+            font-family: inherit;
         }
+        .close-btn:hover { opacity: 1; }
 
-        .field {
-            margin-bottom: 16px;
+        /* ── Modal ── */
+        .modal-content { border: none; border-radius: var(--radius-sm); overflow: hidden; box-shadow: 0 10px 28px rgba(8, 61, 108, .13); }
+        .modal-header {
+            background: linear-gradient(120deg, #064b86, #0870bd);
+            color: #fff; border-bottom: none; padding: .75rem .9rem;
         }
+        .modal-header .modal-title { font-size: .96rem; font-weight: 700; color: #fff; margin: 0; }
+        .modal-header .btn-close { filter: invert(1); opacity: .7; }
+        .modal-header .btn-close:hover { opacity: 1; }
+        .modal-body { padding: .9rem; font-size: .78rem; }
+        .modal-footer { border-top: 1px solid #dce7f1; padding: .75rem .9rem; background: #fff; }
+
+        .field { margin-bottom: 1rem; }
         .field:last-child { margin-bottom: 0; }
-
         .field-label {
-            display: block;
-            font-size: 11px;
+            font-size: .68rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--slate-600);
-            margin-bottom: 8px;
+            letter-spacing: .06em;
+            color: var(--slate-500);
+            margin-bottom: .4rem;
         }
-        .field-label .req {
-            color: var(--rose);
-            margin-left: 3px;
-        }
-
+        .field-label .req { color: var(--rose); }
         .field-input {
             width: 100%;
-            font-family: var(--font);
-            font-size: 13.5px;
-            padding: 10px 14px;
-            border: 1.5px solid var(--slate-200);
-            border-radius: var(--r);
-            background: var(--white);
+            padding: .58rem .8rem .58rem 2.35rem;
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
+            font-size: .78rem;
             color: var(--slate-800);
+            background: #fff;
             outline: none;
-            transition: all 0.2s ease;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            font-family: inherit;
         }
         .field-input:focus {
-            border-color: var(--navy-light);
-            box-shadow: 0 0 0 3px rgba(26,58,107,0.1);
+            border-color: #0b68b4;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11,104,180,.09);
         }
-        .field-input::placeholder {
-            color: var(--slate-400);
-        }
+        .field-input::placeholder { color: var(--slate-400); }
         select.field-input {
-            cursor: pointer;
             appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath fill='%2394A3B8' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%238da4bb' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3E/svg%3E");
             background-repeat: no-repeat;
-            background-position: right 14px center;
-            padding-right: 2.5rem;
-        }
-        textarea.field-input {
-            resize: vertical;
-            min-height: 90px;
-        }
-
-        .modal-divider {
-            height: 1px;
-            background: linear-gradient(to right, var(--slate-200), transparent);
-            margin: 1.2rem 0;
-            border: none;
-        }
-        .modal-section-label {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--slate-500);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .modal-section-label i {
-            font-size: 12px;
-        }
-
-        .btn-submit {
-            width: 100%;
-            padding: 12px;
-            margin-top: 12px;
-            background: linear-gradient(135deg, var(--amber) 0%, #FBBF24 100%);
-            color: var(--navy);
-            font-family: var(--font);
-            font-size: 14px;
-            font-weight: 700;
-            border: none;
-            border-radius: var(--r-lg);
+            background-position: right 0.7rem center;
+            padding-right: 2.25rem;
             cursor: pointer;
+        }
+        textarea.field-input { resize: vertical; min-height: 72px; }
+
+        .modal-footer-custom {
+            padding: .75rem .9rem;
+            border-top: 1px solid #dce7f1;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 4px 14px rgba(245,158,11,0.35);
-            transition: all 0.2s ease;
+            justify-content: flex-end;
+            gap: .5rem;
         }
-        .btn-submit:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(245,158,11,0.45);
+        .btn-cancel {
+            display: inline-flex;
+            align-items: center; gap: .45rem;
+            padding: .55rem .9rem;
+            border-radius: var(--radius);
+            border: 1px solid #d4e1ed;
+            background: transparent;
+            font-size: .78rem; color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit; letter-spacing: 0.01em;
         }
-        .btn-submit:active {
-            transform: translateY(0);
+        .btn-cancel:hover { background: #eff6ff; border-color: #0b68b4; color: #0756a6; }
+        .btn-submit {
+            display: inline-flex;
+            align-items: center; gap: .45rem;
+            padding: .55rem .9rem;
+            border-radius: var(--radius);
+            border: none;
+            background: var(--emerald); color: #fff;
+            font-size: .8rem; font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit; letter-spacing: 0.01em;
+        }
+        .btn-submit:hover { background: #056f58; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(7,134,107,.28); }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .wrap { padding: .8rem; }
+            .pg-header { padding: .25rem 0 .7rem; }
+            .filters-row { flex-direction: column; align-items: stretch; }
+            .filter-actions { width: 100%; justify-content: flex-end; }
+            .metrics-grid { grid-template-columns: 1fr; }
+            table { min-width: 1000px; }
         }
 
-        /* ── Dropdown menu ── */
-        .dropdown-menu {
-            border: 1.5px solid var(--slate-200);
-            border-radius: var(--r-lg);
-            box-shadow: var(--shadow-lg);
-            padding: 0.5rem 0;
-            min-width: 160px;
+        /* ── Animations ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
-        .dropdown-item {
-            padding: 0.6rem 1.2rem;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--slate-700);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.15s ease;
-        }
-        .dropdown-item:hover {
-            background: linear-gradient(90deg, var(--slate-50) 0%, var(--white) 100%);
-            color: var(--navy);
-            padding-left: 1.5rem;
-        }
-
-        /* ── Responsive mobile card table ── */
-        @media (max-width: 720px) {
-            .wrap { padding: 1rem; }
-            .pg-header { padding: 1.2rem 1.4rem; }
-            table thead { display: none; }
-            tbody tr {
-                display: block;
-                margin-bottom: 1rem;
-                border: 1.5px solid var(--slate-200);
-                border-radius: var(--r-lg);
-                padding: 1rem;
-                background: var(--white);
-            }
-            tbody tr td {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 8px 0;
-                border-bottom: 1px solid var(--slate-100);
-            }
-            tbody tr td:last-child {
-                border-bottom: none;
-                padding-top: 12px;
-                margin-top: 8px;
-                border-top: 2px solid var(--slate-200);
-            }
-            tbody tr td::before {
-                content: attr(data-label);
-                font-size: 10.5px;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.05em;
-                color: var(--slate-500);
-                min-width: 100px;
-            }
-            .action-btns { justify-content: flex-end; }
-        }
-
-        @media print {
-            .d-print-none, .pg-right, .search-bar, .panel-tools, .action-btns, .panel-footer, .filter-section { display: none !important; }
-            body { background: white; }
-            .panel { box-shadow: none; border: 1px solid #ccc; }
-            .stat-card { break-inside: avoid; }
-        }
+        .animate-in { animation: fadeUp 0.45s ease both; }
     </style>
 </head>
 <body>
-        @include("sidenav")
+    @include("sidenav")
 
-        <main class="main-content">
-            <div class="wrap">
+    <main class="main-content">
+        <div class="wrap">
 
-                {{-- ══ PAGE HEADER ══ --}}
-                <div class="pg-header au au1">
-                    <div class="pg-left">
-                        <a href="#" onclick="history.back()" class="back-btn d-print-none">
-                            <i class="bi bi-arrow-left"></i>
-                        </a>
-                        <div class="header-icon">
-                            <i class="bi bi-truck"></i>
+            {{-- ── Page header ── --}}
+            <div class="pg-header animate-in">
+                <div class="pg-left">
+                    <div class="header-icon"><i class="bi bi-truck"></i></div>
+                    <div class="pg-title-text">
+                        <h1>@lang('messages.supplier_management')</h1>
+                        <p><i class="bi bi-info-circle"></i> Manage supplier accounts</p>
+                    </div>
+                </div>
+                <div class="pg-right">
+                    <a href="{{ url('settings') }}" class="btn-header">
+                        <i class="bi bi-plus-lg"></i> New Supplier
+                    </a>
+                </div>
+            </div>
+
+            {{-- ── Alerts ── --}}
+            @if(session('success'))
+            <div class="alert alert-success animate-in" style="animation-delay:.08s">
+                <span><i class="bi bi-check-circle-fill"></i> {{ session('success') }}</span>
+                <button class="close-btn" onclick="this.closest('.alert').remove()">×</button>
+            </div>
+            @endif
+            @if(session('error'))
+            <div class="alert alert-danger animate-in" style="animation-delay:.08s">
+                <span><i class="bi bi-exclamation-triangle-fill"></i> {{ session('error') }}</span>
+                <button class="close-btn" onclick="this.closest('.alert').remove()">×</button>
+            </div>
+            @endif
+
+            {{-- ── Filter panel ── --}}
+            <div class="filters-card animate-in" style="animation-delay:.08s">
+                <form method="GET" action="{{ url('main-suppliers') }}" style="display:contents;">
+                    <div class="filters-row">
+                        {{-- Search --}}
+                        <div class="filter-group" style="flex:2; min-width:auto;">
+                            <label class="filter-label">Search Suppliers</label>
+                            <input type="search" id="searchInput" class="filter-ctrl"
+                                placeholder="Name, contact, business type…"
+                                name="search" value="{{ $search ?? '' }}" autocomplete="off">
                         </div>
-                        <div class="pg-title-text">
-                            <h1>{{ __('messages.main_store_suppliers') }}</h1>
-                            <p><i class="bi bi-database"></i> {{ count($fetch) }} {{ __('messages.active_suppliers') }}</p>
+
+                        {{-- Sort --}}
+                        <div class="filter-group" style="flex:1; min-width:auto;">
+                            <label class="filter-label">Sort By</label>
+                            <select id="sortBy" name="sort" class="filter-ctrl">
+                                <option value="name" {{ ($sort ?? 'name') == 'name' ? 'selected' : '' }}>Name (A-Z)</option>
+                                <option value="sales" {{ ($sort ?? 'name') == 'sales' ? 'selected' : '' }}>Total Sales</option>
+                                <option value="date" {{ ($sort ?? 'name') == 'date' ? 'selected' : '' }}>Member Since</option>
+                                <option value="credit" {{ ($sort ?? 'name') == 'credit' ? 'selected' : '' }}>Credit Limit</option>
+                            </select>
+                        </div>
+
+                        {{-- Business type --}}
+                        <div class="filter-group" style="flex:1; min-width:auto;">
+                            <label class="filter-label">Business Type</label>
+                            <select id="filterBusiness" name="business" class="filter-ctrl">
+                                <option value="">All Types</option>
+                                <option value="Wholesale" {{ ($business ?? '') == 'Wholesale' ? 'selected' : '' }}>Wholesale</option>
+                                <option value="Manufacturer" {{ ($business ?? '') == 'Manufacturer' ? 'selected' : '' }}>Manufacturer</option>
+                                <option value="Distributor" {{ ($business ?? '') == 'Distributor' ? 'selected' : '' }}>Distributor</option>
+                                <option value="Retailer" {{ ($business ?? '') == 'Retailer' ? 'selected' : '' }}>Retailer</option>
+                            </select>
+                        </div>
+
+                        {{-- Actions --}}
+                        <div class="filter-actions">
+                            <button type="submit" class="btn-filter">
+                                <i class="bi bi-funnel"></i> Filter
+                            </button>
+                            <a href="{{ url('main-suppliers') }}" class="btn-reset">
+                                <i class="bi bi-x"></i> Reset
+                            </a>
                         </div>
                     </div>
-                    <div class="pg-right">
-                        <button class="btn-ghost d-print-none" onclick="window.print()">
-                            <i class="bi bi-printer"></i> Print
-                        </button>
-                        <button class="btn-amber" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
-                            <i class="bi bi-plus-lg"></i> {{ __('messages.new_suppliers') }}
-                        </button>
+                </form>
+            </div>
+
+            {{-- ── Metrics ── --}}
+            @php
+                $totalSuppliers = $fetch->count();
+                $totalSales = $fetch->sum(fn($c) => $c->total_sales ?? 0);
+                $totalCredit = $fetch->sum(fn($c) => $c->credit ?? 0);
+                $wholesaleCount = $fetch->where('business_type', 'Wholesale')->count();
+            @endphp
+            <div class="metrics-grid animate-in" style="animation-delay:.16s">
+                <div class="metric-card mc-navy">
+                    <div class="metric-inner">
+                        <div class="stat-icon mi-navy"><i class="bi bi-truck"></i></div>
+                        <div>
+                            <div class="metric-label">Total Suppliers</div>
+                            <div class="metric-value">{{ $totalSuppliers }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card mc-emerald">
+                    <div class="metric-inner">
+                        <div class="stat-icon mi-emerald"><i class="bi bi-cash-stack"></i></div>
+                        <div>
+                            <div class="metric-label">Total Sales</div>
+                            <div class="metric-value">Tsh {{ number_format($totalSales) }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card mc-rose">
+                    <div class="metric-inner">
+                        <div class="stat-icon mi-rose"><i class="bi bi-credit-card"></i></div>
+                        <div>
+                            <div class="metric-label">Credit Limit</div>
+                            <div class="metric-value">Tsh {{ number_format($totalCredit) }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card mc-amber">
+                    <div class="metric-inner">
+                        <div class="stat-icon mi-amber"><i class="bi bi-building"></i></div>
+                        <div>
+                            <div class="metric-label">Wholesale</div>
+                            <div class="metric-value">{{ $wholesaleCount }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- ── Table Panel ── --}}
+            <div class="panel animate-in" style="animation-delay:.24s">
+                <div class="panel-head">
+                    <div class="panel-head-left">
+                        <div class="panel-head-icon"><i class="bi bi-table"></i></div>
+                        <span class="panel-title">Supplier List</span>
+                        <span class="shop-pill">
+                            <i class="bi bi-truck"></i> {{ $fetch->count() }} suppliers
+                        </span>
                     </div>
                 </div>
 
-                {{-- ══ FILTER SECTION ══ --}}
-                <div class="filter-section au au2">
-                    <div class="search-bar">
-                        <i class="bi bi-search"></i>
-                        <input type="text" id="searchInput" placeholder="Search by name, contact, or business type…">
-                        <span class="search-count" id="searchCount">{{ count($fetch) }} results</span>
-                        <button class="btn-clear" id="clearBtn">Clear</button>
-                    </div>
-
-                </div>
-
-              
-
-                {{-- ══ TABLE PANEL ══ --}}
-                <div class="panel au au5">
-                    <div class="panel-head">
-                        <div class="panel-head-left">
-                            <div class="panel-head-icon"><i class="bi bi-table"></i></div>
-                            <span class="panel-title">{{ __('messages.suppliers') }}</span>
-                            <span class="result-pill" id="tableCount">{{ count($fetch) }}</span>
-                        </div>
-                        <div class="panel-tools">
-                            <div class="dropdown">
-                                <a class="tool-btn" role="button" data-bs-toggle="dropdown">
-                                    <i class="bi bi-three-dots-vertical"></i>
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a class="dropdown-item" href="#" onclick="window.print()">
-                                            <i class="bi bi-printer"></i> Print
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item" href="#" onclick="downloadReport()">
-                                            <i class="bi bi-download"></i> Export
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
+                <div class="tbl-wrap">
                     @if($fetch->isEmpty())
                     <div class="empty-state">
-                        <i class="bi bi-inbox"></i>
-                        <h4>No suppliers found</h4>
-                        <p>Get started by adding your first supplier to the system</p>
-                        <button class="btn-amber" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
-                            <i class="bi bi-plus-lg"></i> Add Supplier
-                        </button>
-                    </div>
-                    @else
-                    <div class="tbl-wrap">
-                        <table id="vendorTable">
-                            <thead>
-                                <tr>
-                                    <th width="5%">#</th>
-                                    <th>Supplier Name</th>
-                                    <th>Contact</th>
-                                    <th>Type</th>
-                                    <th>Credit (TSh)</th>
-                                    <th width="15%" style="text-align:center;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="vendorBody">
-                                @foreach ($fetch as $index => $vendor)
-                                @php
-                                    $initials = strtoupper(substr($vendor->name, 0, 1));
-                                    $parts    = explode(' ', trim($vendor->name));
-                                    if (count($parts) > 1) $initials .= strtoupper(substr($parts[1], 0, 1));
-                                    $type = $vendor->businessType ?? '';
-                                    $typeCls = match($type) {
-                                        'Wholesale'    => 'tb-wholesale',
-                                        'Manufacturer' => 'tb-manufacturer',
-                                        'Distributor'  => 'tb-distributor',
-                                        'Retailer'     => 'tb-retailer',
-                                        default        => 'tb-default',
-                                    };
-                                    $typeIcon = match($type) {
-                                        'Wholesale'    => '� wholesale',
-                                        'Manufacturer' => '🏭',
-                                        'Distributor'  => '🚚',
-                                        'Retailer'     => '🛍️',
-                                        default        => '📦',
-                                    };
-                                @endphp
-                                <tr data-search="{{ strtolower($vendor->name . ' ' . $vendor->contact . ' ' . $vendor->businessType . ' ' . $vendor->location) }}">
-                                    <td data-label="#" class="idx">{{ $index + 1 }}</td>
-                                    <td data-label="Supplier">
-                                        <div class="vendor-cell">
-                                            <div class="vendor-avatar">{{ $initials }}</div>
-                                            <div>
-                                                <div class="vendor-name">{{ $vendor->name }}</div>
-                                                <div class="vendor-loc">
-                                                    <i class="bi bi-geo-alt-fill"></i> {{ $vendor->location }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td data-label="Contact">
-                                        <div class="contact-val">
-                                            <i class="bi bi-telephone-fill" style="font-size: 11px;"></i> {{ $vendor->contact }}
-                                        </div>
-                                    </td>
-                                    <td data-label="Type">
-                                        <span class="type-badge {{ $typeCls }}">
-                                            <i class="bi bi-tag-fill"></i> {{ $type }}
-                                        </span>
-                                    </td>
-                                    <td data-label="Credit" class="{{ $vendor->credit > 0 ? 'credit-pos' : 'credit-nil' }}">
-                                        {{ number_format($vendor->credit) }}
-                                    </td>
-                                    <td data-label="Actions">
-                                        <div class="action-btns">
-                                            <form action="" method="post" style="display:contents;">
-                                                @csrf
-                                                <button formaction="viewVendor" class="act-btn ab-view"
-                                                        name="vendorId" value="{{ $vendor->id }}" title="View Details">
-                                                    <i class="bi bi-eye"></i>
-                                                </button>
-                                                <button type="button" class="act-btn ab-edit"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#editVendor{{ $vendor->id }}" title="Edit Supplier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                                <button formaction="dltVendeor" class="act-btn ab-delete"
-                                                        name="product_id" value="{{ $vendor->id }}"
-                                                        onclick="return confirm('⚠️ Delete this supplier? This action cannot be undone.')"
-                                                        title="Delete">
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="panel-footer">
-                        <button class="btn-amber" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
+                        <div class="empty-icon"><i class="bi bi-truck-fill"></i></div>
+                        <div class="empty-state-title">No Suppliers Found</div>
+                        <p>Add your first supplier to get started</p>
+                        <button class="btn-header" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
                             <i class="bi bi-plus-lg"></i> Add New Supplier
                         </button>
                     </div>
+                    @else
+                    <table id="suppliersTable">
+                        <thead>
+                            <tr>
+                                <th style="width:4%;">#</th>
+                                <th style="width:18%;" class="sortable" data-sort="name">Name</th>
+                                <th style="width:13%;">Location</th>
+                                <th style="width:12%;" class="sortable" data-sort="business">Type</th>
+                                <th style="width:12%;" class="sortable" data-sort="sales">Sales</th>
+                                <th style="width:12%;" class="sortable" data-sort="credit">Credit</th>
+                                <th style="width:15%;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suppliersBody">
+                            @foreach ($fetch as $index => $vendor)
+                            @php
+                                $businessType = strtolower($vendor->business_type ?? 'retailer');
+                                $bizClass = match($businessType) {
+                                    'wholesale' => 'wholesale',
+                                    'manufacturer' => 'manufacturer',
+                                    'distributor' => 'distributor',
+                                    default => 'retailer',
+                                };
+                                $initials = strtoupper(substr($vendor->name, 0, 1));
+                                $parts = explode(' ', trim($vendor->name));
+                                if (count($parts) > 1) $initials .= strtoupper(substr($parts[1], 0, 1));
+                                $salesAmt = $vendor->total_sales ?? 0;
+                                $creditAmt = $vendor->credit ?? 0;
+                                $hasAccount = $vendor->account_id ?? false;
+                            @endphp
+                            <tr class="supplier-row"
+                                data-name="{{ strtolower($vendor->name) }}"
+                                data-business="{{ $businessType }}"
+                                data-sales="{{ $salesAmt }}"
+                                data-credit="{{ $creditAmt }}"
+                                data-date="{{ $vendor->created_at ?? '' }}"
+                                data-account="{{ $hasAccount ? $vendor->account_id : '' }}"
+                                onclick="toggleDetail({{ $index }})">
+                                <td class="txt-muted">{{ $index + 1 }}</td>
+                                <td>
+                                    <div class="cust-cell">
+                                        <div class="cust-avatar">{{ $initials }}</div>
+                                        <div>
+                                            <div class="cust-name">{{ $vendor->name }}</div>
+                                            <div class="cust-loc">{{ $vendor->location ?? 'N/A' }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ $vendor->location ?? 'N/A' }}</td>
+                                <td>
+                                    <span class="biz-badge biz-badge-{{ $bizClass }}">{{ ucfirst($businessType) }}</span>
+                                </td>
+                                <td class="num sales-amt">Tsh {{ number_format($salesAmt) }}</td>
+                                <td class="num credit-amt">Tsh {{ number_format($creditAmt) }}</td>
+                                <td>
+                                    <div class="action-cell">
+                                        <button class="act-btn act-btn-view" title="View Details"
+                                            data-bs-toggle="modal" data-bs-target="#supplierModal_{{ $vendor->id }}">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button class="act-btn act-btn-delete" title="Delete"
+                                            onclick="return confirm('Delete this supplier?')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                     @endif
                 </div>
-
-                {{-- Edit modals are rendered OUTSIDE the table so Bootstrap can show
-                     them without a backdrop covering the page. --}}
-                @foreach ($fetch as $vendor)
-                <div class="modal fade" id="editVendor{{ $vendor->id }}" tabindex="-1" aria-hidden="true" data-bs-backdrop="false">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <div class="modal-title">
-                                    <i class="bi bi-pencil-fill"></i>
-                                    <h5>Edit Shop</h5>
-                                </div>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <form action="updateVendor" method="post">
-                                    @csrf
-                                    <input type="hidden" name="vendor_id" value="{{ $vendor->id }}">
-
-                                    <div class="field-row">
-                                        <div class="field">
-                                            <label class="field-label">Name <span class="req">*</span></label>
-                                            <input type="text" class="field-input" name="name" value="{{ $vendor->name }}" required>
-                                        </div>
-                                        <div class="field">
-                                            <label class="field-label">Contact <span class="req">*</span></label>
-                                            <input type="text" class="field-input" name="contact" value="{{ $vendor->contact }}" required>
-                                        </div>
-                                    </div>
-
-                                    <div class="field">
-                                        <label class="field-label">Address <span class="req">*</span></label>
-                                        <input type="text" class="field-input" name="address" value="{{ $vendor->location }}" required>
-                                    </div>
-
-                                    <div class="field-row">
-                                        <div class="field">
-                                            <label class="field-label">Business Type <span class="req">*</span></label>
-                                            <select name="type" class="field-input" required>
-                                                <option value="Wholesale"    {{ $vendor->businessType == 'Wholesale'    ? 'selected' : '' }}>Wholesale</option>
-                                                <option value="Manufacturer" {{ $vendor->businessType == 'Manufacturer' ? 'selected' : '' }}>Manufacturer</option>
-                                                <option value="Distributor"  {{ $vendor->businessType == 'Distributor'  ? 'selected' : '' }}>Distributor</option>
-                                                <option value="Retailer"     {{ $vendor->businessType == 'Retailer'     ? 'selected' : '' }}>Retailer</option>
-                                            </select>
-                                        </div>
-                                        <div class="field">
-                                            <label class="field-label">Bank Name</label>
-                                            <input type="text" class="field-input" name="bank" value="{{ $vendor->bank }}" placeholder="Optional">
-                                        </div>
-                                    </div>
-
-                                    <div class="field">
-                                        <label class="field-label">Account Number</label>
-                                        <input type="text" class="field-input" name="account" value="{{ $vendor->account }}" placeholder="Optional">
-                                    </div>
-
-                                    <div class="field">
-                                        <label class="field-label">Description</label>
-                                        <textarea name="description" class="field-input" placeholder="Additional information about this supplier">{{ $vendor->description }}</textarea>
-                                    </div>
-
-                                    <button type="submit" class="btn-submit">
-                                        <i class="bi bi-check-circle-fill"></i> Update Supplier
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-
             </div>
-        </main>
 
-{{-- ══════════════════════════════════════
-     ADD SUPPLIER MODAL
-══════════════════════════════════════ --}}
-<div class="modal fade" id="addSupplierModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="false">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div class="modal-title">
-                    <i class="bi bi-person-plus-fill"></i>
-                    <h5>Add New Supplier</h5>
+        </div>
+    </main>
+
+    {{-- ── Supplier Detail Modals ── --}}
+    @foreach ($fetch as $vendor)
+    <div class="modal fade" id="supplierModal_{{ $vendor->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ $vendor->name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form action="newVendor" method="post" id="addSupplierForm">
-                    @csrf
-
-                    <div class="modal-section-label">
-                        <i class="bi bi-info-circle-fill"></i> Basic Information
-                    </div>
-                    <div class="field-row">
-                        <div class="field">
-                            <label class="field-label">Supplier name <span class="req">*</span></label>
-                            <input type="text" class="field-input" name="name" placeholder="e.g. Kariakoo Traders" required>
-                        </div>
-                        <div class="field">
-                            <label class="field-label">Contact <span class="req">*</span></label>
-                            <input type="text" class="field-input" name="contact" placeholder="Phone number or email" required>
-                        </div>
-                    </div>
-
+                <div class="modal-body">
                     <div class="field">
-                        <label class="field-label">Business address <span class="req">*</span></label>
-                        <input type="text" class="field-input" name="address" placeholder="Physical location" required>
+                        <label class="field-label">Name</label>
+                        <input type="text" class="field-input readonly" value="{{ $vendor->name }}" readonly>
                     </div>
-
                     <div class="field">
-                        <label class="field-label">Business type <span class="req">*</span></label>
-                        <select name="type" class="field-input" required>
-                            <option value="" disabled selected>Select business type</option>
-                            <option value="Wholesale">� wholesale</option>
-                            <option value="Manufacturer">🏭 Manufacturer</option>
-                            <option value="Distributor">🚚 Distributor</option>
-                            <option value="Retailer">🛍️ Retailer</option>
+                        <label class="field-label">Location</label>
+                        <input type="text" class="field-input readonly" value="{{ $vendor->location ?? 'N/A' }}" readonly>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Business Type</label>
+                        <select class="field-input" name="business_type" onchange="updateBusinessType(this, {{ $vendor->id }})">
+                            <option value="Wholesale" {{ ($vendor->business_type ?? 'Retailer') == 'Wholesale' ? 'selected' : '' }}>Wholesale</option>
+                            <option value="Manufacturer" {{ ($vendor->business_type ?? 'Retailer') == 'Manufacturer' ? 'selected' : '' }}>Manufacturer</option>
+                            <option value="Distributor" {{ ($vendor->business_type ?? 'Retailer') == 'Distributor' ? 'selected' : '' }}>Distributor</option>
+                            <option value="Retailer" {{ ($vendor->business_type ?? 'Retailer') == 'Retailer' ? 'selected' : '' }}>Retailer</option>
                         </select>
                     </div>
-
-                    <hr class="modal-divider">
-                    
-                    <div class="modal-section-label">
-                        <i class="bi bi-bank2"></i> Banking Information (Optional)
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
-                            <label class="field-label">Bank name</label>
-                            <input type="text" class="field-input" name="bank" placeholder="e.g. CRDB, NMB, NBC">
-                        </div>
-                        <div class="field">
-                            <label class="field-label">Account number</label>
-                            <input type="text" class="field-input" name="account" placeholder="Bank account number">
-                        </div>
-                    </div>
-
                     <div class="field">
-                        <label class="field-label">Description</label>
-                        <textarea name="description" class="field-input" placeholder="Additional notes, payment terms, or special requirements..."></textarea>
+                        <label class="field-label">Sales</label>
+                        <div class="input-prefix-wrap">
+                            <span class="input-prefix">Tsh</span>
+                            <input type="text" class="field-input readonly" value="{{ number_format($vendor->total_sales ?? 0) }}" readonly>
+                        </div>
                     </div>
-
-                    <button type="submit" class="btn-submit">
-                        <i class="bi bi-save-fill"></i> Save Supplier
-                    </button>
-                </form>
+                    <div class="field">
+                        <label class="field-label">Credit Limit</label>
+                        <div class="input-prefix-wrap">
+                            <span class="input-prefix">Tsh</span>
+                            <input type="text" class="field-input readonly" value="{{ number_format($vendor->credit ?? 0) }}" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer-custom">
+                    <button type="button" class="btn-cancel" data-bs-dismiss="modal">Close</button>
+                    <a href="{{ url('settings') }}" class="btn-submit">Edit Supplier</a>
+                </div>
             </div>
         </div>
     </div>
-</div>
+    @endforeach
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Auto-submit when shop filter changes
-    const shopFilter = document.getElementById('shopFilter');
-    if (shopFilter) {
-        shopFilter.addEventListener('change', function () {
-            this.form.submit();
-        });
-    }
-
-    // Search functionality
-    const searchInput = document.getElementById('searchInput');
-    const clearBtn = document.getElementById('clearBtn');
-    const rows = document.querySelectorAll('#vendorBody tr[data-search]');
-    const countEl = document.getElementById('searchCount');
-    const tableCountEl = document.getElementById('tableCount');
-
-    function updateCount(visible) {
-        const text = visible + ' result' + (visible !== 1 ? 's' : '');
-        if (countEl) countEl.textContent = text;
-        if (tableCountEl) tableCountEl.textContent = visible;
-    }
-
-    if (searchInput) {
-        searchInput.addEventListener('input', function () {
-            const query = this.value.toLowerCase().trim();
-            let visible = 0;
-            rows.forEach(row => {
-                const match = !query || row.dataset.search.includes(query);
-                row.style.display = match ? '' : 'none';
-                if (match) visible++;
-            });
-            updateCount(visible);
-        });
-    }
-
-    if (clearBtn) {
-        clearBtn.addEventListener('click', function () {
-            if (searchInput) {
-                searchInput.value = '';
-                const event = new Event('input');
-                searchInput.dispatchEvent(event);
-                searchInput.focus();
+    // ═════════════════════════════════════════════════════
+    // Sorting
+    // ═════════════════════════════════════════════════════
+    let currentSort = { field: 'name', direction: 'asc' };
+    
+    document.querySelectorAll('.cust-tbl th.sortable, #suppliersTable th.sortable').forEach(header => {
+        header.addEventListener('click', function() {
+            const field = this.dataset.sort;
+            
+            if (currentSort.field === field) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.field = field;
+                currentSort.direction = 'asc';
             }
-            if (shopFilter && shopFilter.value !== '') {
-                shopFilter.value = '';
-                shopFilter.form.submit();
-            }
-        });
-    }
-
-    // Initialize tooltips if any
-    document.addEventListener('DOMContentLoaded', function() {
-        // Auto-hide modals on form submit (optional)
-        const forms = document.querySelectorAll('form');
-        forms.forEach(form => {
-            form.addEventListener('submit', function() {
-                setTimeout(() => {
-                    const modals = document.querySelectorAll('.modal.show');
-                    modals.forEach(modal => {
-                        const bsModal = bootstrap.Modal.getInstance(modal);
-                        if (bsModal) bsModal.hide();
-                    });
-                }, 100);
+            
+            document.querySelectorAll('.cust-tbl th.sortable, #suppliersTable th.sortable').forEach(h => {
+                h.classList.remove('sorted-asc', 'sorted-desc');
             });
+            this.classList.add(currentSort.direction === 'asc' ? 'sorted-asc' : 'sorted-desc');
+            
+            sortTable();
         });
     });
-</script>
+    
+    function sortTable() {
+        const rows = Array.from(document.querySelectorAll('#suppliersBody .supplier-row'));
+        
+        rows.sort((a, b) => {
+            let aVal = a.dataset[currentSort.field];
+            let bVal = b.dataset[currentSort.field];
+            
+            if (currentSort.field === 'sales' || currentSort.field === 'credit') {
+                aVal = parseFloat(aVal) || 0;
+                bVal = parseFloat(bVal) || 0;
+            } else if (currentSort.field === 'date') {
+                aVal = new Date(aVal).getTime() || 0;
+                bVal = new Date(bVal).getTime() || 0;
+            } else {
+                aVal = aVal.toLowerCase();
+                bVal = bVal.toLowerCase();
+            }
+            
+            if (aVal < bVal) return currentSort.direction === 'asc' ? -1 : 1;
+            if (aVal > bVal) return currentSort.direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+        
+        const tbody = document.getElementById('suppliersBody');
+        tbody.innerHTML = '';
+        rows.forEach((row, index) => {
+            row.querySelector('td:first-child').textContent = index + 1;
+            tbody.appendChild(row);
+        });
+    }
+    
+    // ═════════════════════════════════════════════════════
+    // Filter
+    // ═════════════════════════════════════════════════════
+    document.getElementById('searchInput').addEventListener('keyup', filterTable);
+    document.getElementById('sortBy').addEventListener('change', handleSortChange);
+    document.getElementById('filterBusiness').addEventListener('change', filterTable);
+    
+    function filterTable() {
+        const searchValue = document.getElementById('searchInput').value.toLowerCase();
+        const businessFilter = document.getElementById('filterBusiness').value.toLowerCase();
+        const rows = document.querySelectorAll('#suppliersTable .supplier-row');
 
-@if(session('success'))
-<script>
-    // Show success notification if needed
-    alert('{{ session('success') }}');
-</script>
-@endif
+        rows.forEach(row => {
+            const name = row.dataset.name;
+            const business = row.dataset.business;
+            const text = row.textContent.toLowerCase();
 
-@if($errors->any())
-<script>
-    // Show error notification if needed
-    alert('{{ $errors->first() }}');
+            const matchesSearch = text.includes(searchValue);
+            const matchesBusiness = !businessFilter || business.includes(businessFilter);
+
+            row.style.display = (matchesSearch && matchesBusiness) ? '' : 'none';
+        });
+    }
+    
+    function handleSortChange() {
+        const sortValue = document.getElementById('sortBy').value;
+        const fieldMap = {
+            'name': 'name',
+            'sales': 'sales',
+            'date': 'date',
+            'credit': 'credit'
+        };
+        
+        currentSort.field = fieldMap[sortValue];
+        currentSort.direction = 'asc';
+        
+        document.querySelectorAll('.cust-tbl th.sortable, #suppliersTable th.sortable').forEach(h => {
+            h.classList.remove('sorted-asc', 'sorted-desc');
+        });
+        
+        sortTable();
+    }
+    
+    // ═════════════════════════════════════════════════════
+    // Update Business Type via AJAX
+    // ═════════════════════════════════════════════════════
+    function updateBusinessType(select, supplierId) {
+        const newType = select.value;
+        
+        const formData = new FormData();
+        formData.append('_token', document.querySelector('meta[name="csrf-token"]').content);
+        formData.append('vendor_id', supplierId);
+        formData.append('business_type', newType);
+        
+        fetch('{{ url("updateVendor") }}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Optionally show a brief toast
+                console.log('Business type updated to:', newType);
+            } else {
+                alert(data.message || 'Failed to update business type');
+                select.value = select.dataset.original || 'Retailer';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to update business type');
+            select.value = select.dataset.original || 'Retailer';
+        });
+    }
 </script>
-@endif
 </body>
 </html>

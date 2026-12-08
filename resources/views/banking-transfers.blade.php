@@ -3,1045 +3,1360 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>{{config("app.name")}} - Banking Deposits</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{config("app.name")}} — Banking Transfers</title>
     @include("links")
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.0/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         :root {
-            --navy:          #0B1E3D;
-            --navy-mid:      #112952;
-            --navy-light:    #1A3A6B;
-            --amber:         var(--theme-primary);
-            --amber-dark:    #D97706;
-            --amber-pale:    #FEF3C7;
-            --emerald:       #059669;
-            --emerald-pale:  #D1FAE5;
-            --rose:          #E11D48;
-            --rose-pale:     #FFE4E6;
-            --violet:        #7C3AED;
-            --violet-pale:   #EDE9FE;
-            --sky:           #0284C7;
-            --sky-pale:      #E0F2FE;
-            --slate-50:      #F8FAFC;
-            --slate-100:     #F1F5F9;
-            --slate-200:     #E2E8F0;
-            --slate-300:     #CBD5E1;
-            --slate-400:     #94A3B8;
-            --slate-500:     #64748B;
-            --slate-600:     #475569;
-            --slate-700:     #334155;
-            --slate-800:     #1E293B;
-            --white:         #FFFFFF;
+            --navy:         #084b87;
+            --navy-mid:     #0756a6;
+            --navy-light:   #0b66b2;
+            --amber:        #0b65b1;
+            --amber-pale:   #e8f2fc;
+            --emerald:      #07866b;
+            --emerald-pale: #e5f7f1;
+            --rose:         #e5485d;
+            --rose-pale:    #fff0f1;
+            --violet:       #7844d6;
+            --violet-pale:  #f1ebff;
+            --sky:          #0874c5;
+            --sky-pale:     #e8f3ff;
+            --slate-50:     #f5f9fd;
+            --slate-100:    #edf3f9;
+            --slate-200:    #dce7f1;
+            --slate-300:    #c5d5e5;
+            --slate-400:    #8da4bb;
+            --slate-500:    #607b96;
+            --slate-600:    #45627e;
+            --slate-700:    #2d4c69;
+            --slate-800:    #183a5a;
+            --white:        #ffffff;
+            --font:         'DM Sans', system-ui, sans-serif;
+            --mono:         'DM Mono', monospace;
+            --radius:       8px;
+            --radius-sm:    6px;
+            --shadow-sm:    0 2px 8px rgba(8, 61, 108, .06);
+            --shadow-md:    0 5px 16px rgba(8, 61, 108, .09);
+            --shadow-lg:    0 10px 28px rgba(8, 61, 108, .13);
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: 'Outfit', sans-serif;
-            background: #EEF2F9;
+            font-family: var(--font);
+            background: #f3f7fb;
             color: var(--slate-800);
             min-height: 100vh;
+            font-size: 14px;
             line-height: 1.6;
         }
 
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: var(--slate-100); }
-        ::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 4px; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
 
-        .main-wrap { max-width: 1900px; margin: 0 auto; padding: 1.25rem 1.5rem; }
+        .wrap { padding: 1.1rem 1.25rem 1.5rem; max-width: 1800px; margin: 0 auto; }
 
+        /* ── Page header ── */
         .pg-header {
-            background: var(--navy);
-            border-radius: 12px;
-            padding: 1.4rem 1.5rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 8px 32px rgba(11,30,61,0.28);
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .pg-header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -10%;
-            width: 350px;
-            height: 350px;
-            background: rgba(245,158,11,0.08);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-
-        .pg-header-content {
-            display: flex; align-items: center; gap: 1rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .back-btn {
-            width: 42px; height: 42px;
-            border-radius: 8px;
-            background: rgba(255,255,255,0.1);
-            border: 1.5px solid rgba(255,255,255,0.2);
-            display: flex; align-items: center; justify-content: center;
-            color: var(--white);
-            cursor: pointer;
-            transition: all 0.18s;
-            text-decoration: none;
-        }
-        .back-btn:hover {
-            background: rgba(255,255,255,0.2);
-            border-color: var(--amber);
-            color: var(--amber);
-        }
-
-        .pg-icon-wrap {
-            width: 52px; height: 52px;
-            background: rgba(245,158,11,0.15);
-            border: 1.5px solid rgba(245,158,11,0.3);
-            border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--amber);
-            font-size: 1.5rem;
-        }
-
-        .pg-title-wrap h1 {
-            color: var(--white); font-size: 1.45rem; font-weight: 700;
-            margin: 0 0 0.15rem 0;
-        }
-        .pg-subtitle {
-            color: rgba(255,255,255,0.7); font-size: 0.82rem;
-            margin: 0;
-        }
-
-        .btn-add {
-            display: inline-flex; align-items: center; gap: 0.45rem;
-            font-size: 0.82rem; font-weight: 600;
-            padding: 0.55rem 1rem;
-            background: var(--amber); color: var(--navy);
-            border: none; border-radius: 8px;
-            cursor: pointer;
-            box-shadow: 0 3px 12px rgba(245,158,11,0.3);
-            transition: all 0.18s;
-            position: relative;
-            z-index: 1;
-        }
-        .btn-add:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 5px 18px rgba(245,158,11,0.4);
-            color: var(--navy);
-        }
-
-        .filter-panel {
-            background: var(--white);
-            border: 1.5px solid var(--slate-200);
-            border-radius: 12px;
-            padding: 1.25rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 2px 8px rgba(11,30,61,0.04);
-        }
-
-        .filter-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 0.85rem;
-            align-items: end;
-        }
-
-        .filter-field {
-            display: flex; flex-direction: column; gap: 0.35rem;
-        }
-
-        .filter-label {
-            font-size: 0.72rem; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 0.04em;
-            color: var(--slate-600);
-        }
-
-        .filter-input {
-            padding: 0.55rem 0.75rem;
-            border: 1.5px solid var(--slate-200);
-            border-radius: 7px;
-            background: var(--slate-50);
-            font-size: 0.82rem;
-            color: var(--slate-800);
-            outline: none;
-            transition: all 0.18s;
-            font-family: 'Outfit', sans-serif;
-        }
-        .filter-input:focus {
-            border-color: var(--navy-light);
-            background: var(--white);
-            box-shadow: 0 0 0 3px rgba(26,58,107,0.1);
-        }
-
-        .filter-select {
-            cursor: pointer;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%2394A3B8' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 0.75rem center;
-            padding-right: 2.25rem;
-            appearance: none;
-        }
-
-        .btn-filter {
-            padding: 0.55rem 1rem;
-            background: var(--amber);
-            color: var(--navy);
-            border: none;
-            border-radius: 7px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.18s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.35rem;
-        }
-        .btn-filter:hover {
-            background: var(--amber-dark);
-            transform: translateY(-1px);
-        }
-
-        .card-panel {
-            background: var(--white);
-            border: 1.5px solid var(--slate-200);
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(11,30,61,0.04);
-            overflow: hidden;
-        }
-
-        .card-head {
-            background: var(--slate-50);
-            border-bottom: 1.5px solid var(--slate-200);
-            padding: 1.15rem 1.25rem;
-        }
-
-        .card-title {
-            font-size: 1.05rem; font-weight: 700;
-            color: var(--navy);
-            margin: 0;
-        }
-
-        .card-body { padding: 0; }
-
-        table.transfers-tbl {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.845rem;
-        }
-
-        table.transfers-tbl thead th {
-            background: var(--slate-100);
-            color: var(--slate-500);
-            font-size: 0.7rem; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 0.05em;
-            padding: 0.75rem 1rem;
-            border-bottom: 2px solid var(--slate-200);
-            white-space: nowrap;
-        }
-
-        table.transfers-tbl tbody td {
-            padding: 0.85rem 1rem;
-            border-bottom: 1px solid var(--slate-100);
-            vertical-align: middle;
-            color: var(--slate-800);
-        }
-
-        table.transfers-tbl tbody tr:hover td {
-            background: #F8FAFF;
-        }
-
-        .amt-value {
-            font-family: 'DM Mono', monospace;
-            font-weight: 600;
-            font-size: 0.875rem;
-            color: var(--navy);
-        }
-
-        .bank-name {
-            font-weight: 600;
-            color: var(--navy);
-        }
-
-        .bank-detail {
-            font-size: 0.75rem;
-            color: var(--slate-500);
-        }
-
-        .shop-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 0.3rem 0.6rem;
-            border-radius: 5px;
-            background: var(--amber-pale);
-            color: #92400E;
-        }
-
-        .action-row {
-            display: flex;
-            gap: 0.5rem;
-            justify-content: flex-end;
-        }
-
-        .btn-delete {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 0.4rem 0.75rem;
             background: transparent;
-            color: var(--rose);
-            border: 1.5px solid var(--rose);
-            border-radius: 7px;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .btn-delete:hover {
-            background: var(--rose);
-            color: var(--white);
-            transform: scale(1.05);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 4rem 1.5rem;
-        }
-        .empty-icon {
-            width: 80px; height: 80px;
-            margin: 0 auto 1rem;
-            display: flex; align-items: center; justify-content: center;
-            background: var(--slate-100);
-            border-radius: 50%;
-            color: var(--slate-400);
-            font-size: 2rem;
-        }
-        .empty-title {
-            font-size: 1.1rem; font-weight: 700;
-            color: var(--slate-600);
-            margin-bottom: 0.4rem;
-        }
-        .empty-desc {
-            font-size: 0.875rem; color: var(--slate-500);
-            margin-bottom: 1.5rem;
-        }
-
-        .modal-content {
-            border: none;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .modal-dialog {
-            max-width: 680px;
-        }
-
-        .modal-header-navy {
-            background: var(--navy);
-            color: var(--white);
-            padding: 1.25rem 1.4rem;
-            border-bottom: none;
+            border: 0;
+            border-radius: 0;
+            padding: .25rem 0 .9rem;
+            margin-bottom: .55rem;
+            box-shadow: none;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: relative;
+            overflow: visible;
+        }
+        .pg-header::before, .pg-header::after { display: none; }
+
+        .pg-left { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+
+        .header-icon {
+            width: 30px; height: 30px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; background: rgba(8,75,135,0.08); color: var(--navy-light);
+            flex-shrink: 0;
         }
 
-        .modal-header-navy .modal-title {
-            font-size: 1.15rem;
-            font-weight: 700;
-            margin: 0;
-        }
+        .pg-title-text h1 { font-size: 1.42rem; font-weight: 700; color: #064b86; letter-spacing: -0.35px; margin: 0; display: flex; align-items: center; gap: 0.35rem; }
+        .pg-title-text h1 span { color: #0871c2; }
+        .pg-title-text p  { font-size: .78rem; color: #647f99; font-weight: 400; letter-spacing: 0.01em; margin-top: 1px; }
 
-        .modal-header-navy .btn-close {
-            filter: invert(1) brightness(0.8);
-        }
+        .pg-right { display: flex; gap: 8px; align-items: center; position: relative; z-index: 1; flex-wrap: wrap; }
 
-        .modal-body {
-            padding: 1.5rem 1.4rem;
+        /* ── Buttons ── */
+        .btn-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: .58rem 1rem;
+            font-size: .78rem;
+            font-weight: 600;
+            background: #0866b2;
+            color: #fff;
+            border: 1px solid #0866b2;
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 3px 8px rgba(8, 102, 178, .18);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.01em;
         }
-
-        .form-group {
-            margin-bottom: 1rem;
+        .btn-header:hover { background: #064f91; border-color: #064f91; color: #fff; transform: translateY(-1px); }
+        .btn-header:active { transform: translateY(0); }
+        .btn-header-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: .58rem 1rem;
+            font-size: .78rem;
+            font-weight: 600;
+            background: transparent;
+            color: var(--slate-600);
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.01em;
         }
+        .btn-header-outline:hover { background: #eff6ff; border-color: #0b68b4; color: #0756a6; }
 
-        .form-label {
-            font-size: 0.78rem;
+        /* ── Alerts ── */
+        .alert {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .7rem .9rem;
+            border-radius: var(--radius);
+            margin-bottom: .85rem;
+            font-size: .78rem;
+            font-weight: 500;
+        }
+        .alert-success { background: var(--emerald-pale); color: #056f58; border-left: 3px solid var(--emerald); }
+        .alert-danger  { background: var(--rose-pale);    color: #c9314a; border-left: 3px solid var(--rose); }
+        .close-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: inherit;
+            font-size: 1.05rem;
+            opacity: 0.6;
+            line-height: 1;
+            font-family: inherit;
+        }
+        .close-btn:hover { opacity: 1; }
+
+        /* ── Filters ── */
+        .filters-card {
+            background: var(--white);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 7px rgba(8, 61, 108, .045);
+            padding: .8rem .95rem;
+            margin-bottom: .8rem;
+        }
+        .filters-row {
+            display: flex;
+            gap: .7rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .filter-group { flex: 1; min-width: 140px; }
+        .filter-label {
+            font-size: .68rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--slate-600);
-            margin-bottom: 0.5rem;
-            display: block;
+            letter-spacing: .06em;
+            color: var(--slate-500);
+            margin-bottom: .4rem;
         }
-
-        .form-label .required {
-            color: var(--rose);
-            margin-left: 0.2rem;
-        }
-
-        .form-control, .form-select, .form-textarea {
+        .filter-ctrl {
             width: 100%;
-            padding: 0.6rem 0.85rem;
-            border: 1.5px solid var(--slate-200);
-            border-radius: 8px;
-            background: var(--slate-50);
-            font-size: 0.875rem;
+            font-family: var(--font);
+            font-size: .78rem;
+            padding: .58rem .8rem .58rem 2.35rem;
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
+            background: #fff;
             color: var(--slate-800);
             outline: none;
-            transition: all 0.18s;
-            font-family: 'Outfit', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            font-family: inherit;
         }
-
-        .search-wrap { position: relative; }
-        .search-wrap i {
-            position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
-            color: var(--slate-400); font-size: 14px; pointer-events: none;
+        .filter-ctrl:focus {
+            border-color: #0b68b4;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11,104,180,.09);
         }
-        .search-wrap .search-input { padding-left: 34px; }
-
-        .form-control::placeholder {
-            color: var(--slate-400);
-        }
-
-        .form-control:focus, .form-select:focus, .form-textarea:focus {
-            border-color: var(--navy-light);
-            background: var(--white);
-            box-shadow: 0 0 0 3px rgba(26,58,107,0.1);
-        }
-
-        .form-select {
-            cursor: pointer;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%2394A3B8' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 0.8rem center;
-            padding-right: 2.25rem;
+        select.filter-ctrl {
             appearance: none;
-        }
-
-        .form-textarea {
-            resize: vertical;
-            min-height: 90px;
-        }
-
-        .form-hint {
-            font-size: 0.75rem;
-            color: var(--slate-500);
-            margin-top: 0.4rem;
-        }
-
-        .search-results {
-            position: relative;
-            z-index: 1050;
-            margin-top: 4px;
-            background: var(--white);
-            border: 1.5px solid var(--slate-200);
-            border-radius: 8px;
-            max-height: 220px;
-            overflow-y: auto;
-            box-shadow: 0 8px 24px rgba(11,30,61,0.14);
-            display: none;
-        }
-
-        .search-item {
-            padding: 9px 13px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%238da4bb' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3E/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.7rem center;
+            padding-right: 2.25rem;
             cursor: pointer;
-            border-bottom: 1px solid var(--slate-100);
-            transition: background 0.12s;
-            font-size: 0.875rem;
-            color: var(--slate-800);
         }
-
-        .search-item:last-child { border-bottom: none; }
-        .search-item:hover { background: var(--slate-50); border-left: 3px solid var(--amber); padding-left: 10px; }
-        .search-item-none { padding: 12px; text-align: center; font-size: 13px; color: var(--slate-500); }
-
-        .btn-submit {
-            width: 100%;
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding-bottom: 1px;
+            flex-shrink: 0;
+        }
+        .btn-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: .55rem .9rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: .8rem;
+            font-weight: 600;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 0.45rem;
-            padding: 0.75rem 1rem;
-            background: var(--amber);
-            color: var(--navy);
-            border: none;
-            border-radius: 8px;
-            font-size: 0.875rem;
-            font-weight: 700;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            letter-spacing: 0.01em;
+            background: #0866b2;
+            color: #fff;
+        }
+        .btn-filter:hover:not(:disabled) { background: #064f91; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(8,102,178,.25); }
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: .55rem .9rem;
+            border-radius: var(--radius);
+            border: 1px solid #d4e1ed;
+            background: transparent;
+            font-family: inherit;
+            font-size: .78rem;
+            color: var(--slate-600);
             cursor: pointer;
-            transition: all 0.18s;
-            box-shadow: 0 3px 12px rgba(245,158,11,0.3);
-            margin-top: 1.25rem;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .btn-submit:hover {
-            background: var(--amber-dark);
-            transform: translateY(-1px);
-            box-shadow: 0 5px 18px rgba(245,158,11,0.4);
-        }
+        .btn-reset:hover { background: #eff6ff; border-color: #0b68b4; color: #0756a6; }
 
-        .row-grid {
+        /* ── Metrics ── */
+        .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 1.4rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--stat-color);
+            border-radius: 14px 14px 0 0;
+        }
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, var(--stat-bg) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--stat-color);
+        }
+
+        .stat-card.navy    { --stat-color: var(--navy);    --stat-bg: rgba(11,30,61,0.06); }
+        .stat-card.emerald { --stat-color: var(--emerald); --stat-bg: rgba(5,150,105,0.08); }
+        .stat-card.sky     { --stat-color: var(--sky);     --stat-bg: rgba(2,132,199,0.08); }
+        .stat-card.amber   { --stat-color: var(--amber);   --stat-bg: rgba(245,158,11,0.08); }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
             gap: 1rem;
+            position: relative;
+            z-index: 1;
         }
 
+        .stat-info { flex: 1; }
+        .stat-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--slate-400);
+            margin-bottom: 0.5rem;
+        }
+        .stat-value {
+            font-size: 1.85rem;
+            font-weight: 600;
+            color: var(--navy);
+            line-height: 1.15;
+            letter-spacing: -0.75px;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; flex-shrink: 0;
+            background: var(--stat-bg);
+            color: var(--stat-color);
+        }
+
+        /* ── Panel / Table ── */
+        .panel {
+            background: var(--white);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 7px rgba(8, 61, 108, .045);
+            overflow: hidden;
+        }
+        .panel-head {
+            padding: .75rem .9rem;
+            background: #fff;
+            border-bottom: 1px solid #dce7f1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .6rem;
+            flex-wrap: wrap;
+        }
+        .panel-head-left { display: flex; align-items: center; gap: .6rem; }
+        .panel-head-icon {
+            width: 30px; height: 30px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; background: rgba(8,75,135,0.08); color: var(--navy-light);
+            flex-shrink: 0;
+        }
+        .panel-title { font-size: .96rem; font-weight: 700; color: #084b87; margin: 0; }
+        .panel-title::before {
+            content: '';
+            width: 3px; height: 17px;
+            background: #0b68b4;
+            border-radius: 2px;
+            display: inline-block;
+            margin-right: .4rem;
+        }
+
+        /* Table */
+        .tbl-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid #e5edf5;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: .76rem; min-width: 1000px; }
+        thead th {
+            background: #07569b;
+            color: #fff;
+            font-size: .66rem;
+            font-weight: 600;
+            letter-spacing: .015em;
+            padding: .62rem .68rem;
+            border: 1px solid rgba(255,255,255,.13);
+            white-space: nowrap;
+            text-align: left;
+        }
+        thead th:last-child { text-align: right; }
+        tbody td {
+            padding: .52rem .68rem;
+            border: 1px solid #e5edf5;
+            color: #244866;
+            font-size: .74rem;
+            vertical-align: middle;
+        }
+        tbody tr:nth-child(even) td { background: #f8fbfe; }
+        tbody tr:hover td { background: #edf6ff; }
+        td.text-right { text-align: right; }
+
+        .cust-cell { display: flex; align-items: center; gap: .6rem; }
+        .cust-avatar {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: var(--navy-light);
+            color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .78rem; font-weight: 700;
+        }
+        .cust-name { font-weight: 600; color: #164a78; font-size: .76rem; }
+        .cust-loc { font-size: .68rem; color: var(--slate-500); }
+
+        .num { font-variant-numeric: tabular-nums; font-weight: 500; }
+        .num.fw6 { font-weight: 600; }
+
+        /* Biz badges */
+        .biz-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            font-size: .68rem;
+            font-weight: 700;
+            padding: .22rem .55rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            white-space: nowrap;
+        }
+        .biz-badge.wholesale   { background: var(--sky-pale);     border-color: #7DD3FC; color: #0C4A6E; }
+        .biz-badge.manufacturer { background: var(--emerald-pale); border-color: #86EFAC; color: #15803D; }
+        .biz-badge.distributor  { background: var(--amber-pale);   border-color: #FCD34D; color: #92400E; }
+        .biz-badge.retailer     { background: var(--violet-pale);  border-color: #E9D5FF; color: #6B21A8; }
+
+        /* Action buttons */
+        .action-cell { display: flex; gap: .28rem; justify-content: center; flex-wrap: wrap; }
+        .act-btn {
+            width: 28px;
+            height: 27px;
+            border-radius: 5px;
+            border: 0;
+            color: #fff !important;
+            background: #0870bd !important;
+            font-size: .75rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .act-btn.view   { background: var(--sky) !important; }
+        .act-btn.add    { background: var(--emerald) !important; }
+        .act-btn.delete { background: var(--rose) !important; }
+        .act-btn:hover { background: #064f91 !important; transform: translateY(-1px); }
+        .act-btn.delete:hover { background: var(--rose) !important; }
+        .act-btn.add:hover { background: #056f58 !important; }
+
+        /* Empty state */
+        .empty-state { text-align: center; padding: 2.5rem 1.5rem; color: var(--slate-400); }
+        .empty-icon { font-size: 2.2rem; margin-bottom: .6rem; opacity: .35; color: var(--slate-400); }
+        .empty-state-title { font-size: .9rem; font-weight: 600; color: var(--slate-600); margin-bottom: .4rem; }
+        .empty-state p  { font-size: .78rem; color: var(--slate-400); }
+
+        /* ── Tabs ── */
+        .tab-shell {
+            background: var(--white);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 7px rgba(8, 61, 108, .045);
+            overflow: hidden;
+            margin-bottom: .8rem;
+        }
+        .tab-nav {
+            display: flex;
+            border-bottom: 1px solid #dce7f1;
+            background: #fff;
+        }
+        .tab-btn {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .6rem 1rem;
+            background: transparent;
+            border: none;
+            font-family: var(--font);
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--slate-500);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .tab-btn i { font-size: .8rem; }
+        .tab-btn.active {
+            color: #0756a6;
+            background: #eaf4ff;
+            font-weight: 700;
+            border-bottom: 3px solid #0756a6;
+        }
+        .tab-btn.active .tab-count { background: #0756a6; color: #fff; }
+        .tab-count {
+            font-size: .68rem;
+            font-weight: 700;
+            padding: .15rem .4rem;
+            border-radius: 20px;
+            background: var(--slate-100);
+            color: var(--slate-600);
+        }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        /* ── Modal ── */
+        .modal-content {
+            border: none;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            box-shadow: 0 10px 28px rgba(8, 61, 108, .13);
+        }
+        .modal-header {
+            background: linear-gradient(120deg, #064b86, #0870bd);
+            color: #fff;
+            border-bottom: none;
+            padding: .75rem .9rem;
+        }
+        .modal-header .modal-title { font-size: .96rem; font-weight: 700; color: #fff; margin: 0; }
+        .modal-header .btn-close { filter: invert(1); opacity: .7; }
+        .modal-header .btn-close:hover { opacity: 1; }
+        .modal-body { padding: .9rem; font-size: .78rem; }
+        .modal-footer { border-top: 1px solid #dce7f1; padding: .75rem .9rem; background: #fff; }
+
+        .field { margin-bottom: 1rem; }
+        .field:last-child { margin-bottom: 0; }
+        .field-label {
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--slate-500);
+            margin-bottom: .4rem;
+        }
+        .field-label .req { color: var(--rose); }
+        .field-input {
+            width: 100%;
+            padding: .58rem .8rem .58rem 2.35rem;
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
+            font-size: .78rem;
+            color: var(--slate-800);
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            font-family: inherit;
+        }
+        .field-input:focus {
+            border-color: #0b68b4;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11,104,180,.09);
+        }
+        .field-input::placeholder { color: var(--slate-400); }
+        select.field-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%238da4bb' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3E/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.7rem center;
+            padding-right: 2.25rem;
+            cursor: pointer;
+        }
+        textarea.field-input { resize: vertical; min-height: 72px; }
+
+        .modal-footer-custom {
+            padding: .75rem .9rem;
+            border-top: 1px solid #dce7f1;
+            display: flex;
+            justify-content: flex-end;
+            gap: .5rem;
+        }
+        .btn-cancel {
+            display: inline-flex;
+            align-items: center; gap: .45rem;
+            padding: .55rem .9rem;
+            border-radius: var(--radius);
+            border: 1px solid #d4e1ed;
+            background: transparent;
+            font-size: .78rem; color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit; letter-spacing: 0.01em;
+        }
+        .btn-cancel:hover { background: #eff6ff; border-color: #0b68b4; color: #0756a6; }
+        .btn-submit {
+            display: inline-flex;
+            align-items: center; gap: .45rem;
+            padding: .55rem .9rem;
+            border-radius: var(--radius);
+            border: none;
+            background: var(--emerald); color: #fff;
+            font-size: .8rem; font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit; letter-spacing: 0.01em;
+        }
+        .btn-submit:hover { background: #056f58; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(7,134,107,.28); }
+
+        /* ── Modal tabs ── */
+        .modal-tab-nav {
+            display: flex;
+            background: var(--slate-50);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            margin-bottom: .75rem;
+        }
+        .modal-tab-btn {
+            flex: 1;
+            padding: .5rem;
+            background: transparent;
+            border: none;
+            font-family: var(--font);
+            font-size: .72rem;
+            font-weight: 500;
+            color: var(--slate-500);
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+        }
+        .modal-tab-btn i { font-size: .78rem; }
+        .modal-tab-btn.active { background: var(--navy); color: #fff; }
+        .modal-tab-btn:hover:not(.active) { color: var(--slate-700); background: #eff6ff; }
+        .modal-tab-pane { display: none; }
+        .modal-tab-pane.active { display: block; }
+
+        /* ── Modal fields ── */
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+        @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
+        .field { margin-bottom: 1rem; }
+        .field:last-child { margin-bottom: 0; }
+        .field-label {
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--slate-500);
+            margin-bottom: .4rem;
+        }
+        .field-label .req { color: var(--rose); }
+        .field-input {
+            width: 100%;
+            padding: .58rem .8rem .58rem 2.35rem;
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
+            font-size: .78rem;
+            color: var(--slate-800);
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            font-family: inherit;
+        }
+        .field-input:focus {
+            border-color: #0b68b4;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11,104,180,.09);
+        }
+        .field-input::placeholder { color: var(--slate-400); }
+        select.field-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%238da4bb' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3E/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.7rem center;
+            padding-right: 2.25rem;
+            cursor: pointer;
+        }
+        textarea.field-input { resize: vertical; min-height: 72px; }
+
+        .modal-divider { height: 1px; background: var(--slate-200); border: none; margin: 1rem 0; }
+        .modal-section-label {
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--slate-500);
+            margin-bottom: 10px;
+        }
+
+        /* ── Primary checkbox ── */
+        .check-row {
+            display: flex;
+            align-items: flex-start;
+            gap: .5rem;
+            padding: .5rem .75rem;
+            background: var(--slate-50);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+        }
+        .check-box {
+            width: 16px; height: 16px;
+            border-radius: 4px;
+            border: 1.5px solid var(--slate-300);
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+            transition: all 0.15s;
+        }
+        .check-box:checked {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 3.5L4 6.5L9 1' stroke='%230B1E3D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3E/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        .check-label { font-size: .72rem; font-weight: 500; color: var(--slate-700); cursor: pointer; }
+        .check-label small { display: block; font-size: .68rem; color: var(--slate-400); font-weight: 400; margin-top: 1px; }
+
+        /* ── Responsive ── */
         @media (max-width: 768px) {
-            .main-wrap { padding: 1rem; }
-            .pg-header { padding: 1rem; margin-bottom: 1rem; flex-direction: column; align-items: flex-start; }
-            .pg-header-content { width: 100%; }
-            .btn-add { width: 100%; justify-content: center; }
-            .filter-grid { grid-template-columns: 1fr; }
-            .row-grid { grid-template-columns: 1fr; }
-
-            table.transfers-tbl thead { display: none; }
-            table.transfers-tbl tbody tr {
-                display: block;
-                margin-bottom: 1rem;
-                border: 1.5px solid var(--slate-200);
-                border-radius: 10px;
-                padding: 1rem;
-                background: var(--white);
-            }
-            table.transfers-tbl tbody td {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 0.65rem 0;
-                border-bottom: 1px solid var(--slate-100);
-            }
-            table.transfers-tbl tbody td:last-child {
-                border-bottom: none;
-                padding-top: 0.85rem;
-                border-top: 1px solid var(--slate-200);
-                margin-top: 0.5rem;
-            }
-            table.transfers-tbl tbody td::before {
-                content: attr(data-label);
-                font-weight: 600;
-                color: var(--slate-500);
-                min-width: 100px;
-                font-size: 0.75rem;
-            }
-            .action-row { width: 100%; justify-content: flex-end; }
+            .wrap { padding: .8rem; }
+            .pg-header { padding: .25rem 0 .7rem; }
+            .filters-row { flex-direction: column; align-items: stretch; }
+            .filter-actions { width: 100%; justify-content: flex-end; }
+            .stats-grid { grid-template-columns: 1fr; }
+            table { min-width: 1000px; }
         }
 
-        @keyframes slideUp {
+        /* ── Search & partner cells ── */
+        .search-wrap {
+            position: relative;
+        }
+        .search-wrap i {
+            position: absolute;
+            left: .7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--slate-400);
+            font-size: .85rem;
+            pointer-events: none;
+        }
+        .search-input {
+            width: 100%;
+            padding: .55rem .7rem .55rem 2.1rem;
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
+            background: #fff;
+            font-size: .78rem;
+            color: var(--slate-800);
+            outline: none;
+            font-family: inherit;
+        }
+        .search-input:focus {
+            border-color: #0b68b4;
+            box-shadow: 0 0 0 3px rgba(11,104,180,.09);
+        }
+        .search-input::placeholder { color: var(--slate-400); }
+
+        .partner-cell { display: flex; align-items: center; gap: .6rem; }
+        .partner-avatar {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: var(--navy-light);
+            color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .78rem; font-weight: 700;
+        }
+        .partner-name { font-weight: 600; color: #164a78; font-size: .76rem; }
+        .partner-addr { font-size: .68rem; color: var(--slate-500); }
+
+        .acct-bank { font-weight: 600; color: var(--navy); font-size: .74rem; }
+        .acct-num { font-family: var(--mono); font-size: .72rem; color: var(--slate-700); }
+        .no-acct { font-size: .72rem; color: var(--slate-400); font-style: italic; }
+
+        .badge-primary { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .5rem; border-radius: 20px; font-size: .68rem; font-weight: 700; background: var(--emerald-pale); color: var(--emerald); white-space: nowrap; }
+        .badge-add { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .5rem; border-radius: 20px; font-size: .68rem; font-weight: 700; background: var(--slate-100); color: var(--slate-600); white-space: nowrap; }
+
+        /* ── Expand row / sub-table ── */
+        .expand-row { display: none; }
+        .expand-row.open { display: table-row; }
+        .expand-cell { padding: 0 !important; }
+        .expand-inner { padding: .75rem 1rem; background: var(--slate-50); border-top: 1.5px solid #dce7f1; }
+        .expand-title { font-size: .7rem; font-weight: 700; color: var(--navy); margin-bottom: .5rem; display: flex; align-items: center; gap: .4rem; }
+        .expand-inner i { color: var(--amber); font-size: .8rem; }
+
+        .sub-tbl { width: 100%; border-collapse: collapse; font-size: .72rem; }
+        .sub-tbl thead th {
+            background: #07569b; color: #fff; font-size: .64rem; font-weight: 600;
+            letter-spacing: .015em; padding: .5rem .65rem; border-bottom: 2px solid rgba(255,255,255,.13);
+            white-space: nowrap; text-align: left;
+        }
+        .sub-tbl tbody td { padding: .45rem .65rem; border-bottom: 1px solid #e5edf5; color: var(--slate-800); vertical-align: middle; }
+        .sub-tbl tbody tr:last-child td { border-bottom: none; }
+        .sub-tbl tbody tr:hover td { background: #edf6ff; }
+        .sub-tbl-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid #dce7f1; overflow: hidden; }
+        .sub-tbl td code { font-family: var(--mono); font-size: .68rem; background: rgba(8,61,108,.06); padding: .15rem .5rem; border-radius: 4px; }
+        .sub-tbl td:last-child { text-align: right; }
+        .sub-tbl thead th:last-child { text-align: right; }
+
+        /* ── Modal tabs ── */
+        .modal-tab-nav {
+            display: flex;
+            background: var(--slate-50);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            margin-bottom: .75rem;
+        }
+        .modal-tab-btn {
+            flex: 1;
+            padding: .5rem;
+            background: transparent;
+            border: none;
+            font-family: var(--font);
+            font-size: .72rem;
+            font-weight: 500;
+            color: var(--slate-500);
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+        }
+        .modal-tab-btn i { font-size: .78rem; }
+        .modal-tab-btn.active { background: var(--navy); color: #fff; }
+        .modal-tab-btn:hover:not(.active) { color: var(--slate-700); background: #eff6ff; }
+        .modal-tab-pane { display: none; }
+        .modal-tab-pane.active { display: block; }
+
+        /* ── Animations ── */
+        @keyframes fadeUp {
             from { opacity: 0; transform: translateY(16px); }
             to   { opacity: 1; transform: translateY(0); }
         }
-        .card-panel { animation: slideUp 0.4s ease forwards; }
+        .animate-in { animation: fadeUp 0.45s ease both; }
     </style>
 </head>
 <body>
-
     @include("sidenav")
 
     <main class="main-content">
-        <div class="main-wrap">
-  @if(session('success'))
-      <div class="alert alert-success  d-flex justify-content-between">
-          {{ session('success') }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <div class="wrap">
 
-      </div>
-  @endif
-  
-  @if(session('error'))
-      <div class="alert alert-danger d-flex justify-content-between">
-          {{ session('error') }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            {{-- ── Alerts ── --}}
+            @if(session('success'))
+            <div class="alert alert-success">
+                <span><i class="bi bi-check-circle-fill"></i> {{ session('success') }}</span>
+                <button class="close-btn" onclick="this.closest('.alert').remove()">×</button>
+            </div>
+            @endif
+            @if(session('error'))
+            <div class="alert alert-danger">
+                <span><i class="bi bi-exclamation-triangle-fill"></i> {{ session('error') }}</span>
+                <button class="close-btn" onclick="this.closest('.alert').remove()">×</button>
+            </div>
+            @endif
 
-      </div>
-  @endif
-            <div class="pg-header">
-                <div class="pg-header-content">
-                    <a href="javascript:history.back()" class="back-btn">
-                        <i class="bi bi-chevron-left"></i>
-                    </a>
-                    <div class="pg-icon-wrap">
-                        <i class="bi bi-bank"></i>
-                    </div>
-                    <div class="pg-title-wrap">
-                        <h1>Banking Deposits</h1>
-                        <p class="pg-subtitle">Track deposits and fund transfers</p>
+            {{-- ── Page header ── --}}
+            <div class="pg-header animate-in">
+                <div class="pg-left">
+                    <div class="header-icon"><i class="bi bi-send-fill"></i></div>
+                    <div class="pg-title-text">
+                        <h1>Banking Transfers</h1>
+                        <p>Track transfers between suppliers and beneficiaries</p>
                     </div>
                 </div>
-                @if(canUser("add_banking_transfer"))
-                <button class="btn-add" data-bs-toggle="modal" data-bs-target="#addBankingTransfer">
-                    <i class="bi bi-plus-lg"></i> Add Deposit
-                </button>
-                @endif
+                <div class="pg-right">
+                    @if(canUser("add_banking_transfer"))
+                    <button class="btn-header" data-bs-toggle="modal" data-bs-target="#addTransferModal">
+                        <i class="bi bi-plus-lg"></i> Add Transfer
+                    </button>
+                    @endif
+                </div>
             </div>
 
-            <div class="filter-panel">
-                <form method="GET" action="">
-                    <div class="filter-grid">
-                        <div class="filter-field">
-                            <label class="filter-label">Date From</label>
-                            <input type="date" class="filter-input" name="date_from"
-                                value="{{ $date_from ?? '' }}">
+            {{-- ── Metrics ── --}}
+            @php
+                $totalTransfers = $transfers->count();
+                $totalAmount = $transfers->sum('amount');
+                $supplierCount = $transfers->pluck('supplier_id')->unique()->count();
+                $beneficiaryCount = $transfers->pluck('beneficiary_id')->unique()->count();
+            @endphp
+            <div class="stats-grid animate-in" style="animation-delay:.08s">
+                <div class="stat-card navy">
+                    <div class="stat-row">
+                        <div class="stat-info">
+                            <div class="stat-label">Total Transfers</div>
+                            <div class="stat-value">{{ $totalTransfers }}</div>
                         </div>
-                        <div class="filter-field">
-                            <label class="filter-label">Date To</label>
-                            <input type="date" class="filter-input" name="date_to"
-                                value="{{ $date_to ?? '' }}">
+                        <div class="stat-icon"><i class="bi bi-send-fill"></i></div>
+                    </div>
+                </div>
+                <div class="stat-card emerald">
+                    <div class="stat-row">
+                        <div class="stat-info">
+                            <div class="stat-label">Total Amount</div>
+                            <div class="stat-value">Tsh {{ number_format($totalAmount, 2) }}</div>
                         </div>
-                        <div class="filter-field">
-                            <label class="filter-label">Shop</label>
-                            <select class="filter-input filter-select" name="shop_id">
-                                <option value="">All Shops</option>
-                                @foreach($shops as $shop)
-                                <option value="{{ $shop['id'] }}" {{ ($shop_id ?? '') == $shop['id'] ? 'selected' : '' }}>
-                                    {{ $shop['name'] }}
-                                </option>
-                                @endforeach
-                            </select>
+                        <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+                    </div>
+                </div>
+                <div class="stat-card sky">
+                    <div class="stat-row">
+                        <div class="stat-info">
+                            <div class="stat-label">Suppliers</div>
+                            <div class="stat-value">{{ $supplierCount }}</div>
                         </div>
-                        <div class="filter-field">
-                            <label class="filter-label">Sort By</label>
-                            <select class="filter-input filter-select" name="sort_by">
-                                <option value="transfer_date" {{ ($sort_by ?? 'transfer_date') == 'transfer_date' ? 'selected' : '' }}>Date</option>
-                                <option value="amount" {{ ($sort_by ?? '') == 'amount' ? 'selected' : '' }}>Amount</option>
-                                <option value="created_at" {{ ($sort_by ?? '') == 'created_at' ? 'selected' : '' }}>Created At</option>
-                            </select>
+                        <div class="stat-icon"><i class="bi bi-building"></i></div>
+                    </div>
+                </div>
+                <div class="stat-card amber">
+                    <div class="stat-row">
+                        <div class="stat-info">
+                            <div class="stat-label">Beneficiaries</div>
+                            <div class="stat-value">{{ $beneficiaryCount }}</div>
                         </div>
-                        <div class="filter-field">
-                            <label class="filter-label">Direction</label>
-                            <select class="filter-input filter-select" name="sort_direction">
-                                <option value="desc" {{ ($sort_direction ?? 'desc') == 'desc' ? 'selected' : '' }}>Descending</option>
-                                <option value="asc" {{ ($sort_direction ?? '') == 'asc' ? 'selected' : '' }}>Ascending</option>
-                            </select>
+                        <div class="stat-icon"><i class="bi bi-people"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- ── Tab shell ── --}}
+            <div class="tab-shell animate-in" style="animation-delay:.16s">
+                <div class="tab-nav">
+                    <button class="tab-btn active" onclick="switchTab('all', this)">
+                        <i class="bi bi-send-fill"></i> All Transfers
+                        <span class="tab-count">{{ $transfers->count() }}</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('supplier', this)">
+                        <i class="bi bi-building"></i> By Supplier
+                        <span class="tab-count">{{ $supplierCount }}</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('beneficiary', this)">
+                        <i class="bi bi-people"></i> By Beneficiary
+                        <span class="tab-count">{{ $beneficiaryCount }}</span>
+                    </button>
+                </div>
+
+                {{-- ═══ ALL TRANSFERS TAB ═══ --}}
+                <div id="tab-all" class="tab-pane active">
+                    <div class="panel-head">
+                        <div class="panel-head-left">
+                            <div class="panel-head-icon"><i class="bi bi-table"></i></div>
+                            <span class="panel-title">Transfer History</span>
                         </div>
-                        <div class="filter-field">
-                            <label class="filter-label" style="opacity:0;">Apply</label>
-                            <button type="submit" class="btn-filter">
-                                <i class="bi bi-funnel"></i> Filter
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <div class="search-wrap">
+                                <i class="bi bi-search"></i>
+                                <input type="text" class="search-input" placeholder="Search transfers…"
+                                       oninput="filterTable(this, 'transfersBody')">
+                            </div>
+                            <form method="GET" action="" style="display:flex; gap:0; align-items:center;">
+                                <select name="shop_id" class="filter-ctrl" style="width:auto; padding-left:10px;" onchange="this.form.submit()">
+                                    <option value="">All shops</option>
+                                    @foreach($shops as $shop)
+                                    <option value="{{ $shop['id'] }}" {{ (isset($shopId) && $shopId == $shop['id']) ? 'selected' : '' }}>{{ $shop['name'] }}</option>
+                                    @endforeach
+                                </select>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="tbl-wrap">
+                        @if($transfers->isEmpty())
+                        <div class="empty-state">
+                            <i class="bi bi-send-fill"></i>
+                            <h4>No transfers found</h4>
+                            <p>Add your first banking transfer to get started</p>
+                            @if(canUser("add_banking_transfer"))
+                            <button class="btn-header" data-bs-toggle="modal" data-bs-target="#addTransferModal">
+                                <i class="bi bi-plus-lg"></i> Add Transfer
                             </button>
+                            @endif
                         </div>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Statistics Summary -->
-            <div class="card-panel" style="margin-bottom: 1.5rem;">
-                <div class="card-head" style="border-bottom: none; padding-bottom: 0;">
-                    <h6 class="card-title">Deposit Summary</h6>
-                </div>
-                <div class="card-body" style="padding: 1.25rem;">
-                    <div class="row-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
-                        <div style="background: var(--slate-50); padding: 1rem; border-radius: 8px; border: 1.5px solid var(--slate-200);">
-                            <div style="font-size: 0.75rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Total Deposits</div>
-                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--navy); font-family: 'DM Mono', monospace;">{{ number_format($totalDeposits ?? 0, 2) }}</div>
-                        </div>
-                        <div style="background: var(--slate-50); padding: 1rem; border-radius: 8px; border: 1.5px solid var(--slate-200);">
-                            <div style="font-size: 0.75rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Number of Deposits</div>
-                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--navy);">{{ $depositCount ?? 0 }}</div>
-                        </div>
-                        <div style="background: var(--slate-50); padding: 1rem; border-radius: 8px; border: 1.5px solid var(--slate-200);">
-                            <div style="font-size: 0.75rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Average Deposit</div>
-                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--navy); font-family: 'DM Mono', monospace;">{{ number_format($averageDeposit ?? 0, 2) }}</div>
-                        </div>
-                        <div style="background: var(--slate-50); padding: 1rem; border-radius: 8px; border: 1.5px solid var(--slate-200);">
-                            <div style="font-size: 0.75rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Highest Deposit</div>
-                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--emerald); font-family: 'DM Mono', monospace;">{{ number_format($maxDeposit ?? 0, 2) }}</div>
-                        </div>
-                        <div style="background: var(--slate-50); padding: 1rem; border-radius: 8px; border: 1.5px solid var(--slate-200);">
-                            <div style="font-size: 0.75rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Lowest Deposit</div>
-                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--rose); font-family: 'DM Mono', monospace;">{{ number_format($minDeposit ?? 0, 2) }}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card-panel">
-                <div class="card-head">
-                    <h6 class="card-title">Deposit History</h6>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="transfers-tbl">
+                        @else
+                        <table>
                             <thead>
                                 <tr>
-                                    <th width="5%">#</th>
+                                    <th width="4%">#</th>
                                     <th>Date</th>
                                     <th>Supplier</th>
                                     <th>Supplier Account</th>
                                     <th>Beneficiary</th>
                                     <th>Beneficiary Account</th>
                                     <th>Amount</th>
-                                    <th>Allocated Shop</th>
-                                    <th>Description</th>
+                                    <th>Shop</th>
                                     <th style="text-align:right;">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                @if($transfers->isEmpty())
-                                <tr>
-                                    <td colspan="10">
-                                        <div class="empty-state">
-                                            <div class="empty-icon">
-                                                <i class="bi bi-bank"></i>
+                            <tbody id="transfersBody">
+                                @foreach($transfers as $i => $transfer)
+                                @php
+                                    $initialsS = strtoupper(substr($transfer->supplier->name ?? '',0,1));
+                                    $initialsB = strtoupper(substr($transfer->beneficiary->name ?? '',0,1));
+                                    $partsS    = explode(' ', trim($transfer->supplier->name ?? ''));
+                                    if(count($partsS)>1) $initialsS .= strtoupper(substr($partsS[1],0,1));
+                                    $partsB    = explode(' ', trim($transfer->beneficiary->name ?? ''));
+                                    if(count($partsB)>1) $initialsB .= strtoupper(substr($partsB[1],0,1));
+                                @endphp
+                                <tr data-search="{{ strtolower($transfer->supplier->name ?? '') }} {{ strtolower($transfer->beneficiary->name ?? '') }} {{ strtolower($transfer->description ?? '') }}">
+                                    <td style="font-size:11.5px; color:var(--slate-400); font-family:var(--mono);">{{ $i+1 }}</td>
+                                    <td>
+                                        @if(canUser("banking_transfer_date"))
+                                        <div class="bank-name">{{ \Carbon\Carbon::parse($transfer->transfer_date)->format('d M Y') }}</div>
+                                        @else
+                                        <span style="color:var(--slate-400); font-size:0.82rem;">***</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <div class="partner-cell">
+                                            <div class="partner-avatar">{{ $initialsS }}</div>
+                                            <div>
+                                                <div class="partner-name">{{ $transfer->supplier->name ?? 'N/A' }}</div>
                                             </div>
-                                            <div class="empty-title">No Deposits Found</div>
-                                            <p class="empty-desc">
-                                                Create your first banking deposit to get started
-                                            </p>
-                                            @if(canUser("add_banking_transfer"))
-                                            <button class="btn-add" data-bs-toggle="modal" data-bs-target="#addBankingTransfer">
-                                                <i class="bi bi-plus-lg"></i> Add Deposit
-                                            </button>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if($transfer->supplierAccount)
+                                        <div class="acct-bank">{{ $transfer->supplierAccount->bank_name }}</div>
+                                        <div class="acct-num">{{ $transfer->supplierAccount->account_number }}</div>
+                                        @else
+                                        <span class="no-acct">No account</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <div class="partner-cell">
+                                            <div class="partner-avatar">{{ $initialsB }}</div>
+                                            <div>
+                                                <div class="partner-name">{{ $transfer->beneficiary->name ?? 'N/A' }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if($transfer->beneficiaryAccount)
+                                        <div class="acct-bank">{{ $transfer->beneficiaryAccount->bank_name }}</div>
+                                        <div class="acct-num">{{ $transfer->beneficiaryAccount->account_number }}</div>
+                                        @else
+                                        <span class="no-acct">No account</span>
+                                        @endif
+                                    </td>
+                                    <td><span class="num amt-value">Tsh {{ number_format($transfer->amount, 2) }}</span></td>
+                                    <td>
+                                        @if($transfer->shop)
+                                        <span class="account-badge">{{ $transfer->shop->name }}</span>
+                                        @else
+                                        <span style="color:var(--slate-400); font-size:0.82rem;">Not allocated</span>
+                                        @endif
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <div class="action-btns">
+                                            @if(canUser("edit_banking_transfer"))
+                                            <button class="act-btn ab-edit" data-bs-toggle="modal" data-bs-target="#editTransfer{{ $transfer->id }}" title="Edit"><i class="bi bi-pencil"></i></button>
+                                            @endif
+                                            @if(canUser("delete_banking_transfer"))
+                                            <form action="{{ url('banking-transfer/delete/' . $transfer->id) }}" method="POST" style="display:contents;" onsubmit="return confirm('Delete this transfer?');">
+                                                @csrf
+                                                <button type="submit" class="act-btn ab-del" title="Delete"><i class="bi bi-trash"></i></button>
+                                            </form>
                                             @endif
                                         </div>
                                     </td>
                                 </tr>
-                                @else
-                                    @foreach ($transfers as $index => $transfer)
-                                    <tr>
-                                        <td data-label="#"> {{ $index + 1 }} </td>
-                                        <td data-label="Date">
-                                            @if(canUser("banking_transfer_date"))
-                                                {{ \Carbon\Carbon::parse($transfer->transfer_date)->format('d M Y') }}
-                                            @else
-                                                <span style="color:var(--slate-400);">***</span>
-                                            @endif
-                                        </td>
-                                        <td data-label="Supplier">
-                                            <div class="bank-name">{{ $transfer->supplier->name ?? 'N/A' }}</div>
-                                        </td>
-                                        <td data-label="Supplier Account">
-                                            @if($transfer->supplierAccount)
-                                                <div class="bank-name">{{ $transfer->supplierAccount->bank_name }}</div>
-                                                <div class="bank-detail">{{ $transfer->supplierAccount->account_number }}</div>
-                                            @else
-                                                <span style="color:var(--slate-400); font-size:0.82rem;">Not specified</span>
-                                            @endif
-                                        </td>
-                                        <td data-label="Beneficiary">
-                                            <div class="bank-name">{{ $transfer->beneficiary->name ?? 'N/A' }}</div>
-                                        </td>
-                                        <td data-label="Beneficiary Account">
-                                            @if($transfer->beneficiaryAccount)
-                                                <div class="bank-name">{{ $transfer->beneficiaryAccount->bank_name }}</div>
-                                                <div class="bank-detail">{{ $transfer->beneficiaryAccount->account_number }}</div>
-                                            @else
-                                                <span style="color:var(--slate-400); font-size:0.82rem;">Not specified</span>
-                                            @endif
-                                        </td>
-                                        <td data-label="Amount">
-                                            <span class="amt-value">{{ number_format($transfer->amount, 2) }}</span>
-                                        </td>
-                                        <td data-label="Allocated Shop">
-                                            @if($transfer->shop)
-                                                <span class="shop-badge">
-                                                    <i class="bi bi-shop"></i>
-                                                    {{ $transfer->shop->name ?? 'N/A' }}
-                                                </span>
-                                            @else
-                                                <span style="color:var(--slate-400); font-size:0.82rem;">Not allocated</span>
-                                            @endif
-                                        </td>
-                                        <td data-label="Description">
-                                            {{ $transfer->description ?? '-' }}
-                                        </td>
-                                        <td data-label="Actions">
-                                            <div class="action-row">
-                                                @if(canUser("delete_banking_transfer"))
-                                                <form action="/banking-transfer/delete/{{ $transfer->id }}" 
-                                                    method="POST" 
-                                                    style="display: inline;"
-                                                    onsubmit="return confirm('Delete this deposit? This action cannot be undone.');">
-                                                    @csrf
-                                                    <button type="submit" class="btn-delete" title="Delete">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
-                                                </form>
-                                                @endif
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                @endif
+                                @endforeach
                             </tbody>
                         </table>
+                        @endif
                     </div>
                 </div>
             </div>
+
         </div>
     </main>
 
-@if(canUser("add_banking_transfer"))
-<div class="modal fade" id="addBankingTransfer" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header-navy">
-                <h5 class="modal-title">
-                    <i class="bi bi-plus-circle me-2"></i>Add Banking Deposit
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <form action="/banking-transfer/store" method="post">
+    {{-- ADD TRANSFER MODAL --}}
+    @if(canUser("add_banking_transfer"))
+    <div class="modal fade" id="addTransferModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-header-left">
+                        <div class="modal-header-icon"><i class="bi bi-plus-lg"></i></div>
+                        <h5>Add Banking Transfer</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ url('banking-transfer/store') }}" method="post">
                     @csrf
-
-                    <div class="row-grid">
-                        @if(canUser("banking_transfer_date"))
-                        <div class="form-group">
-                            <label class="form-label">
-                                Transfer Date <span class="required">*</span>
-                            </label>
-                            <input type="date" class="form-control" name="transfer_date"
-                                value="{{ date('Y-m-d') }}" required>
+                    <div class="modal-body">
+                        <div class="modal-section-label">Transfer details</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label class="field-label">Transfer date <span class="req">*</span></label>
+                                <input type="date" class="field-input" name="transfer_date" value="{{ date('Y-m-d') }}" required>
+                            </div>
+                            <div class="field">
+                                <label class="field-label">Amount <span class="req">*</span></label>
+                                <div class="field-row">
+                                    <div class="field" style="width:60px;"><label class="field-label">Tsh</label></div>
+                                    <div class="field"><input type="number" class="field-input" name="amount" step="0.01" min="0.01" placeholder="0.00" required></div>
+                                </div>
+                            </div>
                         </div>
-                        @else
-                        <input type="hidden" name="transfer_date" value="{{ date('Y-m-d') }}">
-                        @endif
-
-                         <div class="form-group">
-                        <label class="form-label">
-                            Allocate to Shop <span class="required">*</span>
-                        </label>
-                        <select class="form-select" name="shop_id" required>
-                            <option value="">Select Shop</option>
-                            @foreach($shops as $shop)
-                            <option value="{{ $shop['id'] }}">
-                                {{ $shop['name'] }}
-                            </option>
-                            @endforeach
-                        </select>
-                        <div class="form-hint">The full transfer amount will be allocated to this shop</div>
-                    </div>
-                        
-                    </div>
-
-                    <div class="row-grid">
-                         
-  <div class="form-group">
-                             <label class="form-label">
-                                 Supplier <span class="required">*</span>
-                             </label>
-                             <div class="search-wrap">
-                                 <i class="bi bi-search"></i>
-                                 <input type="text" class="form-control search-input" id="supplierSearch"
-                                     placeholder="Search supplier…" autocomplete="off" required>
-                             </div>
-                             <input type="hidden" name="supplier_id" id="supplierId">
-                             <div class="form-hint">Start typing to search for a supplier</div>
-                             <div class="search-results" id="supplierResults"></div>
-                         </div>
-                       
-                         <div class="form-group">
-                             <label class="form-label">
-                                 Beneficiary <span class="required">*</span>
-                             </label>
-                             <div class="search-wrap">
-                                 <i class="bi bi-search"></i>
-                                 <input type="text" class="form-control search-input" id="beneficiarySearch"
-                                     placeholder="Search beneficiary…" autocomplete="off" required>
-                             </div>
-                             <input type="hidden" name="beneficiary_id" id="beneficiaryId">
-                             <div class="form-hint">Start typing to search for a beneficiary</div>
-                             <div class="search-results" id="beneficiaryResults"></div>
-                         </div>
-                     </div>
-
-                    <div class="row-grid">
-                      
-
-                        <div class="form-group">
-                            <label class="form-label">
-                                Beneficiary Account <span class="required">*</span>
-                            </label>
-                            <select class="form-select" name="beneficiary_account_id" id="beneficiary_account_id" required>
-                                <option value="">Select Beneficiary Account</option>
-                            </select>
-                            <div class="form-hint">Select which bank account to credit</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label class="field-label">Description</label>
+                                <textarea class="field-input" name="description" placeholder="Transfer description (optional)"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-section-label">Supplier</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label class="field-label">Supplier <span class="req">*</span></label>
+                                <div class="search-wrap">
+                                    <i class="bi bi-search"></i>
+                                    <input type="text" class="field-input" id="supplierSearch" placeholder="Search supplier…" autocomplete="off" required>
+                                </div>
+                                <input type="hidden" name="supplier_id" id="supplierId">
+                                <div class="search-results" id="supplierResults"></div>
+                            </div>
+                        </div>
+                        <div class="modal-section-label">Beneficiary</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label class="field-label">Beneficiary <span class="req">*</span></label>
+                                <div class="search-wrap">
+                                    <i class="bi bi-search"></i>
+                                    <input type="text" class="field-input" id="beneficiarySearch" placeholder="Search beneficiary…" autocomplete="off" required>
+                                </div>
+                                <input type="hidden" name="beneficiary_id" id="beneficiaryId">
+                                <div class="search-results" id="beneficiaryResults"></div>
+                            </div>
+                        </div>
+                        <div class="modal-section-label">Beneficiary Account</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label class="field-label">Account <span class="req">*</span></label>
+                                <select class="field-input" name="beneficiary_account_id" id="beneficiary_account_id" required>
+                                    <option value="">Select Beneficiary Account</option>
+                                </select>
+                                <div class="form-hint">Select which bank account to credit</div>
+                            </div>
                         </div>
 
-                        
-                        <div class="form-group">
-                            <label class="form-label">
-                                Amount <span class="required">*</span>
-                            </label>
-                            <input type="number" step="0.01" min="0.01" class="form-control" 
-                                name="amount" placeholder="0.00" required>
-                        </div>
                     </div>
-
-                  
-
-                    <button type="submit" class="btn-submit">
-                        <i class="bi bi-send"></i> Create Deposit
-                    </button>
+                    <div class="modal-footer-custom">
+                        <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-submit"><i class="bi bi-send-fill"></i> Create Transfer</button>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
-</div>
-@endif
+    @endif
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script>
-$(document).ready(function() {
-     // Get supplier accounts data
-     var suppliersData = {!! json_encode($suppliers->map(function($supplier) {
-         return [
-             'id' => $supplier->id,
-             'accounts' => $supplier->accounts->map(function($account) {
-                 return [
-                     'id' => $account->id,
-                     'bank_name' => $account->bank_name,
-                     'account_number' => $account->account_number,
-                     'is_primary' => $account->is_primary
-                 ];
-             })
-         ];
-     })) !!};
+    {{-- EDIT TRANSFER MODALS --}}
+    @if(canUser("edit_banking_transfer"))
+    @foreach($transfers as $transfer)
+    <div class="modal fade" id="editTransfer{{ $transfer->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-header-left">
+                        <div class="modal-header-icon"><i class="bi bi-pencil-fill"></i></div>
+                        <h5>Edit Transfer</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ url('banking-transfer/update/' . $transfer->id) }}" method="post">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="modal-section-label">Transfer details</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label class="field-label">Transfer date <span class="req">*</span></label>
+                                <input type="date" class="field-input" name="transfer_date" value="{{ \Carbon\Carbon::parse($transfer->transfer_date)->format('Y-m-d') }}" required>
+                            </div>
+                            <div class="field">
+                                <label class="field-label">Amount <span class="req">*</span></label>
+                                <div class="field-row">
+                                    <div class="field" style="width:60px;"><label class="field-label">Tsh</label></div>
+                                    <div class="field"><input type="number" class="field-input" name="amount" step="0.01" min="0.01" value="{{ number_format($transfer->amount, 2) }}" required></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label class="field-label">Description</label>
+                                <textarea class="field-input" name="description">{{ $transfer->description ?? '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="modal-section-label">Supplier</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label class="field-label">Supplier <span class="req">*</span></label>
+                                <div class="search-wrap">
+                                    <i class="bi bi-search"></i>
+                                    <input type="text" class="field-input" value="{{ $transfer->supplier->name ?? '' }}" readonly>
+                                </div>
+                                <input type="hidden" name="supplier_id" value="{{ $transfer->supplier_id }}">
+                            </div>
+                        </div>
+                        <div class="modal-section-label">Beneficiary</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label class="field-label">Beneficiary <span class="req">*</span></label>
+                                <div class="search-wrap">
+                                    <i class="bi bi-search"></i>
+                                    <input type="text" class="field-input" value="{{ $transfer->beneficiary->name ?? '' }}" readonly>
+                                </div>
+                                <input type="hidden" name="beneficiary_id" value="{{ $transfer->beneficiary_id }}">
+                            </div>
+                        </div>
+                        <div class="modal-section-label">Beneficiary Account</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label class="field-label">Account <span class="req">*</span></label>
+                                <select class="field-input" name="beneficiary_account_id" required>
+                                    @foreach($transfer->beneficiary->accounts as $account)
+                                    <option value="{{ $account->id }}" {{ ($transfer->beneficiary_account_id == $account->id) ? 'selected' : '' }}>{{ $account->bank_name }} - {{ $account->account_number }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer-custom">
+                        <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-submit"><i class="bi bi-save-fill"></i> Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endforeach
+    @endif
 
-     // Get beneficiary accounts data
-     var beneficiariesData = {!! json_encode($beneficiaries->map(function($beneficiary) {
-         return [
-             'id' => $beneficiary->id,
-             'accounts' => $beneficiary->accounts->map(function($account) {
-                 return [
-                     'id' => $account->id,
-                     'bank_name' => $account->bank_name,
-                     'account_number' => $account->account_number,
-                     'is_primary' => $account->is_primary
-                 ];
-             })
-         ];
-     })) !!};
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        /* ── Tab switching ── */
+        function switchTab(id, el) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('tab-' + id).classList.add('active');
+        }
 
-    // Function to populate account dropdown
-    function populateAccountDropdown(selectElement, accounts) {
-        selectElement.empty();
-        selectElement.append('<option value="">Select Account</option>');
-        
-        if (accounts && accounts.length > 0) {
-            $.each(accounts, function(index, account) {
-                var optionText = account.bank_name + ' - ' + account.account_number;
-                if (account.is_primary) {
-                    optionText += ' (Primary)';
+        /* ── Table search filter ── */
+        function filterTable(input, tbodyId) {
+            const q = input.value.toLowerCase().trim();
+            document.querySelectorAll('#' + tbodyId + ' tr[data-search]').forEach(row => {
+                const match = !q || row.dataset.search.includes(q);
+                row.style.display = match ? '' : 'none';
+                const next = row.nextElementSibling;
+                if (next && next.classList.contains('expand-row')) {
+                    next.style.display = match ? '' : 'none';
                 }
-                selectElement.append(
-                    $('<option></option>')
-                        .val(account.id)
-                        .text(optionText)
-                );
             });
         }
-    }
 
-    // Supplier search
-    $('#supplierSearch').on('input', function() {
-        var query = $(this).val().trim();
-        var $results = $('#supplierResults');
-        
-        if (query.length < 1) {
-            $results.empty().hide();
-            return;
+        /* ── Modal inner tabs ── */
+        function switchModalTab(id, el) {
+            el.closest('.modal-body').querySelectorAll('.modal-tab-btn').forEach(b => b.classList.remove('active'));
+            el.closest('.modal-body').querySelectorAll('.modal-tab-pane').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById(id).classList.add('active');
         }
 
-        $.get('{{ url("banking/search-supplier") }}', { query: query }, function(data) {
-            if (data.length === 0) {
-                $results.html('<div class="search-item-none">No suppliers found</div>').show();
-            } else {
-                $results.html(data.map(function(s) {
-                    return '<div class="search-item" data-id="' + s.id + '">' + s.name + '</div>';
-                }).join('')).show();
-            }
-        }).fail(function() {
-            $results.html('<div class="search-item-none" style="color:var(--rose);">Error loading suppliers</div>').show();
+        /* ── Supplier search ── */
+        $(document).ready(function() {
+            $('#supplierSearch').on('input', function() {
+                var query = $(this).val().trim();
+                var $results = $('#supplierResults');
+                
+                if (query.length < 1) {
+                    $results.empty().hide();
+                    return;
+                }
+
+                $.get('{{ url("banking/search-supplier") }}', { query: query }, function(data) {
+                    if (data.length === 0) {
+                        $results.html('<div class="search-item-none">No suppliers found</div>').show();
+                    } else {
+                        $results.html(data.map(function(s) {
+                            return '<div class="search-item" data-id="' + s.id + '">' + s.name + '</div>';
+                        }).join('')).show();
+                    }
+                }).fail(function() {
+                    $results.html('<div class="search-item-none" style="color:var(--rose);">Error loading suppliers</div>').show();
+                });
+            });
+
+            $(document).on('click', '#supplierResults .search-item', function() {
+                var id = $(this).data('id');
+                var name = $(this).text();
+                $('#supplierId').val(id);
+                $('#supplierSearch').val(name);
+                $('#supplierResults').empty().hide();
+            });
+
+            $('#beneficiarySearch').on('input', function() {
+                var query = $(this).val().trim();
+                var $results = $('#beneficiaryResults');
+                
+                if (query.length < 1) {
+                    $results.empty().hide();
+                    return;
+                }
+
+                $.get('{{ url("banking/search-beneficiary") }}', { query: query }, function(data) {
+                    if (data.length === 0) {
+                        $results.html('<div class="search-item-none">No beneficiaries found</div>').show();
+                    } else {
+                        $results.html(data.map(function(b) {
+                            return '<div class="search-item" data-id="' + b.id + '">' + b.name + '</div>';
+                        }).join('')).show();
+                    }
+                }).fail(function() {
+                    $results.html('<div class="search-item-none" style="color:var(--rose);">Error loading beneficiaries</div>').show();
+                });
+            });
+
+            $(document).on('click', '#beneficiaryResults .search-item', function() {
+                var id = $(this).data('id');
+                var name = $(this).text();
+                $('#beneficiaryId').val(id);
+                $('#beneficiarySearch').val(name);
+                $('#beneficiaryResults').empty().hide();
+            });
+
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('#supplierSearch, #supplierResults').length) {
+                    $('#supplierResults').empty().hide();
+                }
+                if (!$(e.target).closest('#beneficiarySearch, #beneficiaryResults').length) {
+                    $('#beneficiaryResults').empty().hide();
+                }
+            });
+
+            // Beneficiary account dropdown
+            $('#beneficiarySearch').on('click', function() {
+                var beneficiaryId = $('#beneficiaryId').val();
+                if (!beneficiaryId) return;
+                
+                $.get('{{ url("banking/beneficiary-accounts") }}', { beneficiary_id: beneficiaryId }, function(data) {
+                    var select = $('#beneficiary_account_id');
+                    select.empty();
+                    select.append('<option value="">Select Account</option>');
+                    $.each(data, function(idx, acc) {
+                        select.append($('<option></option>').val(acc.id).text(acc.bank_name + ' - ' + acc.account_number));
+                    });
+                }).fail(function() {
+                    $('#beneficiary_account_id').html('<option value="">Error loading accounts</option>');
+                });
+            });
         });
-    });
-
-    // Select supplier from results
-    $(document).on('click', '#supplierResults .search-item', function() {
-        var id = $(this).data('id');
-        var name = $(this).text();
-        $('#supplierId').val(id);
-        $('#supplierSearch').val(name);
-        $('#supplierResults').empty().hide();
-
-        var supplier = suppliersData.find(function(s) { return s.id == id; });
-        if (supplier) {
-            populateAccountDropdown($('#supplier_account_id'), supplier.accounts);
-        }
-    });
-
-    // Beneficiary search
-    $('#beneficiarySearch').on('input', function() {
-        var query = $(this).val().trim();
-        var $results = $('#beneficiaryResults');
-        
-        if (query.length < 1) {
-            $results.empty().hide();
-            return;
-        }
-
-        $.get('{{ url("banking/search-beneficiary") }}', { query: query }, function(data) {
-            if (data.length === 0) {
-                $results.html('<div class="search-item-none">No beneficiaries found</div>').show();
-            } else {
-                $results.html(data.map(function(b) {
-                    return '<div class="search-item" data-id="' + b.id + '">' + b.name + '</div>';
-                }).join('')).show();
-            }
-        }).fail(function() {
-            $results.html('<div class="search-item-none" style="color:var(--rose);">Error loading beneficiaries</div>').show();
-        });
-    });
-
-    // Select beneficiary from results
-    $(document).on('click', '#beneficiaryResults .search-item', function() {
-        var id = $(this).data('id');
-        var name = $(this).text();
-        $('#beneficiaryId').val(id);
-        $('#beneficiarySearch').val(name);
-        $('#beneficiaryResults').empty().hide();
-
-        var beneficiary = beneficiariesData.find(function(b) { return b.id == id; });
-        if (beneficiary) {
-            populateAccountDropdown($('#beneficiary_account_id'), beneficiary.accounts);
-        }
-    });
-
-    // Close search results when clicking outside
-    $(document).on('click', function(e) {
-        if (!$(e.target).closest('#supplierSearch, #supplierResults').length) {
-            $('#supplierResults').empty().hide();
-        }
-        if (!$(e.target).closest('#beneficiarySearch, #beneficiaryResults').length) {
-            $('#beneficiaryResults').empty().hide();
-        }
-    });
-
-    // Form submission validation
-    $('#addBankingTransfer form').on('submit', function(e) {
-        var beneficiaryAccountId = $('select[name="beneficiary_account_id"]').val();
-        
-        if (!beneficiaryAccountId) {
-            e.preventDefault();
-            alert('Please select a beneficiary account');
-            return false;
-        }
-    });
-    
-    // Auto-focus first input in modal
-    $('#addBankingTransfer').on('shown.bs.modal', function() {
-        $(this).find('input:first').focus();
-    });
-});
-</script>
-
+    </script>
 </body>
 </html>

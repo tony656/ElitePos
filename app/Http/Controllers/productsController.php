@@ -215,8 +215,8 @@ $Negative = productsModel::query();
             $currentAccount = 7;
             $duplicatedCount = 0;
             
-// Get all accounts except source account
-$accounts = accountModel::where('id', '!=', $currentAccount)->get();
+            // Duplicate only to the selected target account
+            $accounts = accountModel::where('id', $targetAccount)->get();
 
 foreach ($productIds as $productId) {
 
@@ -4221,12 +4221,14 @@ $allSold = $soldQuery->get();
             $MainStore = productsModel::where('product_id', $productId)
             ->where('account', 7)
             ->first();
-
+            
+            if($returnRec->account != 7) {
             if ($MainStore) {
                 $newStockQty = max(0, ((int) $MainStore->quantity) + $quantity);
                 $MainStore->quantity = $newStockQty;
                 $MainStore->save();
             }
+        }
         }
 
         // Mark return as approved/returned
@@ -5212,9 +5214,9 @@ public function offers(Request $req)
         ]);
 
         $requiredItems = $request->input('required_items', []);
-        if (empty($requiredItems) && $request->filled('product_id')) {
+        if (empty($requiredItems) && $request->filled('required_product_id')) {
             $requiredItems = [[
-                'product_id' => $request->input('product_id'),
+                'product_id' => $request->input('required_product_id'),
                 'required_quantity' => $request->input('required_quantity', 1),
             ]];
         }
@@ -5300,12 +5302,12 @@ public function offers(Request $req)
             if ($firstItem && !empty($firstItem['product_id'])) {
                 $offer->update(['product_id' => $firstItem['product_id']]);
             }
-        } elseif ($request->has('product_id') && $request->has('required_quantity')) {
+        } elseif ($request->has('required_product_id') && $request->has('required_quantity')) {
             OfferItem::updateOrCreate(
-                ['offer_id' => $offer->id, 'product_id' => $request->input('product_id')],
+                ['offer_id' => $offer->id, 'product_id' => $request->input('required_product_id')],
                 ['required_quantity' => $request->input('required_quantity'), 'account' => $account]
             );
-            $offer->update(['product_id' => $request->input('product_id')]);
+            $offer->update(['product_id' => $request->input('required_product_id')]);
         }
 
         $product = productsModel::where('account', $account)->where('product_id', $offer->offer_product_id)->first();
@@ -6711,11 +6713,17 @@ if (!empty($accountFilter)) {
 
 
 // insert_sync_method_content.php - the method body to insert
-
     public function syncProductsFromMainStore(Request $req)
     {
         $date = $req->input('date', date('Y-m-d'));
         $accountId = $req->input('shop', getCurrentShopId() ?? 7);
+        $mode = $req->input('mode');
+        $confirm = filter_var($req->input('confirm', false), FILTER_VALIDATE_BOOLEAN);
+        $itemsToCreate = $req->input('items', []);
+
+        if ($confirm && is_array($itemsToCreate)) {
+            return $this->createMissingMainStoreItems($itemsToCreate, $accountId, $date);
+        }
 
         try {
             $token = Cache::get('mainstore_api_token');
@@ -6728,396 +6736,392 @@ if (!empty($accountFilter)) {
             if (!$token) {
                 return response()->json(['error' => 'Failed to authenticate with MainStore API'], 500);
             }
-
             try {
                 Cache::put('mainstore_api_token', $token, now()->addMinutes((int) config('services.mainstore.token_ttl', 50)));
             } catch (\Throwable $e) {}
         }
 
+        $fetched = $this->fetchMainStoreStockItems($token, $date);
+        $items = $fetched['items'] ?? null;
+        $status = $fetched['status'] ?? 0;
+
+        if ($items === null && in_array($status, [401, 403])) {
+            try { Cache::forget('mainstore_api_token'); } catch (\Throwable $e) {}
+            $newToken = $this->fetchMainStoreToken();
+            if (!$newToken) {
+                return response()->json(['error' => 'Failed to re-authenticate with MainStore API'], 500);
+            }
             try {
-                $requestUrl = config('services.mainstore.url') . '/stock/report';
-                $requestParams = [
-                    'start_date' => $startDate,
-                    'end_date' => $endDate,
+                Cache::put('mainstore_api_token', $newToken, now()->addMinutes((int) config('services.mainstore.token_ttl', 50)));
+            } catch (\Throwable $e) {}
+            $fetched = $this->fetchMainStoreStockItems($newToken, $date);
+            $items = $fetched['items'] ?? null;
+        }
+
+        if ($items === null) {
+            return response()->json(['error' => 'MainStore API request failed'], 500);
+        }
+
+        DailyStockSnapshot::where('snapshot_date', $date)->delete();
+
+        // Products page: quantity-only sync, report missing items for user confirmation
+        if ($mode === 'quantity') {
+            return $this->syncQuantityOnly($items, $accountId, $date);
+        }
+
+        // Default (newProduct page): legacy auto-create behavior
+        return $this->syncAutoCreate($items, $accountId, $date);
+    }
+
+    private function syncQuantityOnly(array $items, $accountId, $date)
+    {
+        $synced = 0;
+        $missing = [];
+        $seen = [];
+        $snapshots = [];
+
+        foreach ($items as $item) {
+            $itemName = trim($item['item_name'] ?? '');
+            if (empty($itemName)) {
+                continue;
+            }
+            $apiItemId = $item['item_id'] ?? null;
+            $dedupeKey = strtolower($itemName . '|' . ($apiItemId ?? ''));
+            if (isset($seen[$dedupeKey])) {
+                continue;
+            }
+            $seen[$dedupeKey] = true;
+
+            $category = $this->deriveMainStoreCategory($itemName);
+            $openingStock = (int) ($item['opening_stock'] ?? 0);
+            $closingStock = (int) ($item['closing_stock'] ?? 0);
+            $total = (int) ($item['total'] ?? $closingStock);
+
+            // Match by id AND category + account: same id, different category = separate items
+            $existing = null;
+            if ($apiItemId) {
+                $existing = productsModel::where('product_id', $apiItemId)
+                    ->where('category', $category)
+                    ->where('account', $accountId)
+                    ->first();
+            }
+
+            if ($existing) {
+                // Update quantity only; leave price and category untouched
+                $existing->quantity = $total;
+                $existing->save();
+
+                $snapshots[] = [
+                    'snapshot_date' => $date,
+                    'product_id' => $existing->product_id,
+                    'category' => $existing->category ?? '',
+                    'opening_stock' => $openingStock,
+                    'closing_stock' => $closingStock,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ];
+                $synced++;
+            } else {
+                $missing[] = [
+                    'item_id' => $apiItemId,
+                    'item_name' => $itemName,
+                    'category' => $category,
+                    'quantity' => $total,
+                ];
+            }
+        }
 
-                \Log::info('MainStore API request', [
-                    'url' => $requestUrl,
-                    'params' => $requestParams,
-                ]);
+        if (!empty($snapshots)) {
+            $deduped = [];
+            foreach ($snapshots as $snap) {
+                $deduped[$snap['product_id'] . '|' . ($snap['category'] ?? '')] = $snap;
+            }
+            DailyStockSnapshot::insert(array_values($deduped));
+        }
 
-                $response = Http::withoutVerifying()
-                    ->withToken($token)
-                    ->timeout(30)
-                    ->get($requestUrl, $requestParams);
+        \Log::info('MainStore sync from products page completed', [
+            'date' => $date,
+            'account' => $accountId,
+            'synced' => $synced,
+            'missing' => count($missing),
+        ]);
 
-            if ($response->successful()) {
-                $payload = $response->json();
-                $items = $payload['data']['items'] ?? [];
+        return response()->json([
+            'success' => true,
+            'synced' => $synced,
+            'missing' => $missing,
+            'missing_count' => count($missing),
+            'message' => "Synced quantity for {$synced} products. " . count($missing) . " item(s) not found locally.",
+        ]);
+    }
 
-                DailyStockSnapshot::where('snapshot_date', $date)->delete();
+    private function syncAutoCreate(array $items, $accountId, $date)
+    {
+        $updated = 0;
+        $created = 0;
+        $skipped = 0;
+        $results = [];
+        $seenItems = [];
+        $snapshotsToInsert = [];
 
-                $updated = 0;
-                $created = 0;
-                $skipped = 0;
-                $results = [];
-                $seenItems = [];
-                $snapshotsToInsert = [];
+        foreach ($items as $item) {
+            $itemName = trim($item['item_name'] ?? '');
+            if (empty($itemName)) {
+                $skipped++;
+                continue;
+            }
 
-                foreach ($items as $item) {
-                    $itemName = trim($item['item_name'] ?? '');
-                    if (empty($itemName)) {
-                        $skipped++;
-                        continue;
-                    }
+            $dedupeKey = strtolower($itemName);
+            if (isset($seenItems[$dedupeKey])) {
+                $skipped++;
+                continue;
+            }
+            $seenItems[$dedupeKey] = true;
 
-                    $dedupeKey = strtolower($itemName);
-                    if (isset($seenItems[$dedupeKey])) {
-                        $skipped++;
-                        continue;
-                    }
-                    $seenItems[$dedupeKey] = true;
+            $itemNameLower = strtolower($itemName);
+            $openingStock = (int) ($item['opening_stock'] ?? 0);
+            $closingStock = (int) ($item['closing_stock'] ?? 0);
+            $total = (int) ($item['total'] ?? $closingStock);
 
-                    $itemNameLower = strtolower($itemName);
-                    $openingStock = (int)($item['opening_stock'] ?? 0);
-                    $closingStock = (int)($item['closing_stock'] ?? 0);
-                    $total = (int)($item['total'] ?? $closingStock);
+            $isCtn = str_contains($itemNameLower, 'ctn') || str_contains($itemNameLower, 'carton');
+            $isPc = str_contains($itemNameLower, 'pc');
+            $category = 'Others';
+            if ($isCtn) {
+                $category = 'CTN';
+            } elseif ($isPc) {
+                $category = 'PC';
+            }
 
-                    $isCtn = str_contains($itemNameLower, 'ctn') || str_contains($itemNameLower, 'carton');
-                    $isPc = str_contains($itemNameLower, 'pc');
-                    $category = 'Others';
-                    if ($isCtn) {
-                        $category = 'CTN';
-                    } elseif ($isPc) {
-                        $category = 'PC';
-                    }
+            $existingProduct = productsModel::where('name01', $itemName)
+                ->where('account', $accountId)
+                ->first();
 
-                    $existingProduct = productsModel::where('name01', $itemName)
+            if (!$existingProduct) {
+                $baseName = preg_replace('/\s*-\s*(ctn|carton|cartons|ctns)\b.*/i', '', $itemName);
+                $baseName = trim($baseName);
+
+                if ($baseName !== $itemName) {
+                    $existingProduct = productsModel::where('name01', 'like', $baseName . '%')
                         ->where('account', $accountId)
                         ->first();
-
-                    if (!$existingProduct) {
-                        $baseName = preg_replace('/\s*-\s*(ctn|carton|cartons|ctns)\b.*/i', '', $itemName);
-                        $baseName = trim($baseName);
-
-                        if ($baseName !== $itemName) {
-                            $existingProduct = productsModel::where('name01', 'like', $baseName . '%')
-                                ->where('account', $accountId)
-                                ->first();
-                        }
-                    }
-
-                    if (!$existingProduct && ($isCtn || $isPc)) {
-                        $baseName = preg_replace('/\s*-\s*(ctn|carton|cartons|ctns)\b.*/i', '', $itemName);
-                        $baseName = trim($baseName);
-
-                        if ($baseName !== $itemName) {
-                            $existingProduct = productsModel::where('name01', 'like', $baseName . '%')
-                                ->where('account', $accountId)
-                                ->first();
-                        }
-                    }
-
-                    if ($existingProduct) {
-                        $existingProduct->name01 = $itemName;
-                        $existingProduct->category = $category;
-                        $existingProduct->quantity = $total;
-                            $existingProduct->save();
-
-                            $snapshotsToInsert[] = [
-                                'snapshot_date' => $date,
-                                'product_id' => $existingProduct->product_id,
-                                'category' => $existingProduct->category ?? '',
-                                'opening_stock' => $openingStock,
-                                'closing_stock' => $closingStock,
-                                'created_at' => now(),
-                                'updated_at' => now(),
-                            ];
-
-                            $updated++;
-                            $results[] = "Updated: {$itemName} (qty={$total}, category={$category})";
-                        } else {
-                            $apiItemId = $item['item_id'] ?? null;
-                            if ($apiItemId) {
-                                $existingById = productsModel::where('product_id', $apiItemId)
-                                    ->where('account', $accountId)
-                                    ->first();
-                            }
-
-                            if ($existingById ?? false) {
-                                $existingById->name01 = $itemName;
-                                $existingById->category = $category;
-                                $existingById->quantity = $total;
-                                $existingById->save();
-
-                                $snapshotsToInsert[] = [
-                                    'snapshot_date' => $date,
-                                    'product_id' => $existingById->product_id,
-                                    'category' => $existingById->category ?? '',
-                                    'opening_stock' => $openingStock,
-                                    'closing_stock' => $closingStock,
-                                    'created_at' => now(),
-                                    'updated_at' => now(),
-                                ];
-
-                            $updated++;
-                            $results[] = "Updated: {$itemName} (qty={$total}, category={$category})";
-                        } else {
-                            $apiItemId = $item['item_id'] ?? null;
-                            $productId = $apiItemId ?: (string) \Ramsey\Uuid\Uuid::uuid4();
-
-                            // Check if product with this ID already exists (any account) - replace it
-                            $existingByIdGlobal = productsModel::where('product_id', $productId)->first();
-                            if ($existingByIdGlobal) {
-                                $existingByIdGlobal->delete();
-                            }
-
-                            $product = new productsModel();
-                            $product->product_id = $productId;
-                            $product->name01 = $itemName;
-                            $product->name02 = '';
-                            $product->category = $category;
-                            $product->unit = 'pieces';
-                            $product->quantity = $total;
-                            $product->bPrice = 0;
-                            $product->sPrice = 0;
-                            $product->wholesale = 0;
-                            $product->discount = 0;
-                            $product->account = $accountId;
-                            $product->save();
-
-                            $snapshotsToInsert[] = [
-                                'snapshot_date' => $date,
-                                'product_id' => $product->product_id,
-                                'category' => $category,
-                                'opening_stock' => $openingStock,
-                                'closing_stock' => $closingStock,
-                                'created_at' => now(),
-                                'updated_at' => now(),
-                            ];
-
-                            $created++;
-                            $results[] = "Created: {$itemName} (qty={$total}, category={$category})";
-                        }
-                    }
                 }
-
-                if (!empty($snapshotsToInsert)) {
-
-    $deduped = [];
-    foreach ($snapshotsToInsert as $snap) {
-        $deduped[$snap['product_id'] . '|' . ($snap['category'] ?? '')] = $snap;
-    }
-    DailyStockSnapshot::insert(array_values($deduped));
-}
-
-                \Log::info('MainStore sync_products from new item page completed', [
-                    'updated' => $updated,
-                    'created' => $created,
-                    'skipped' => $skipped,
-                    'results' => array_slice($results, 0, 50),
-                ]);
-
-                return response()->json([
-                    'success' => true,
-                    'updated' => $updated,
-                    'created' => $created,
-                    'skipped' => $skipped,
-                    'message' => "Synced {$updated} items, created {$created} items, skipped {$skipped} items.",
-                    'results' => $results,
-                    'items' => $items,
-                ]);
             }
 
-            if ($response->status() === 401 || $response->status() === 403) {
-                try { Cache::forget('mainstore_api_token'); } catch (\Throwable $e) {}
+            if (!$existingProduct && ($isCtn || $isPc)) {
+                $baseName = preg_replace('/\s*-\s*(ctn|carton|cartons|ctns)\b.*/i', '', $itemName);
+                $baseName = trim($baseName);
 
-                $newToken = $this->fetchMainStoreToken();
-                if (!$newToken) {
-                    return response()->json(['error' => 'Failed to re-authenticate with MainStore API'], 500);
+                if ($baseName !== $itemName) {
+                    $existingProduct = productsModel::where('name01', 'like', $baseName . '%')
+                        ->where('account', $accountId)
+                        ->first();
                 }
-
-                try {
-                    Cache::put('mainstore_api_token', $newToken, now()->addMinutes((int) config('services.mainstore.token_ttl', 50)));
-                } catch (\Throwable $e) {}
-
-                    $retryResponse = Http::withoutVerifying()
-                        ->withToken($newToken)
-                        ->timeout(30)
-                        ->get(config('services.mainstore.url') . '/stock/report', [
-                            'snapshot_date' => $snapshotDate,
-                        ]);
-
-                    if ($retryResponse->successful()) {
-                        $payload = $retryResponse->json();
-                        $items = $payload['data']['items'] ?? [];
-
-                DailyStockSnapshot::where('snapshot_date', $localDate)->delete();
-
-                        $updated = 0;
-                        $created = 0;
-                        $skipped = 0;
-                        $results = [];
-                        $seenItems = [];
-                        $snapshotsToInsert = [];
-
-                        foreach ($items as $item) {
-                        $itemName = trim($item['item_name'] ?? '');
-                        if (empty($itemName)) {
-                            $skipped++;
-                            continue;
-                        }
-
-                        $dedupeKey = strtolower($itemName);
-                        if (isset($seenItems[$dedupeKey])) {
-                            $skipped++;
-                            continue;
-                        }
-                        $seenItems[$dedupeKey] = true;
-
-                        $itemNameLower = strtolower($itemName);
-                        $openingStock = (int)($item['opening_stock'] ?? 0);
-                        $closingStock = (int)($item['closing_stock'] ?? $item['total'] ?? 0);
-                        $total = (int)($item['total'] ?? $closingStock);
-
-                        $isCtn = str_contains($itemNameLower, 'ctn') || str_contains($itemNameLower, 'carton');
-                        $isPc = str_contains($itemNameLower, 'pc');
-                        $category = 'Others';
-                        if ($isCtn) {
-                            $category = 'CTN';
-                        } elseif ($isPc) {
-                            $category = 'PC';
-                        }
-
-                        $existingProduct = productsModel::where('name01', $itemName)
-                            ->where('account', $accountId)
-                            ->first();
-
-                        if (!$existingProduct) {
-                            $baseName = preg_replace('/\s*-\s*(ctn|carton|cartons|ctns)\b.*/i', '', $itemName);
-                            $baseName = trim($baseName);
-
-                            if ($baseName !== $itemName) {
-                                $existingProduct = productsModel::where('name01', 'like', $baseName . '%')
-                                    ->where('account', $accountId)
-                                    ->first();
-                            }
-                        }
-
-                        if (!$existingProduct && ($isCtn || $isPc)) {
-                            $baseName = preg_replace('/\s*-\s*(ctn|carton|cartons|ctns)\b.*/i', '', $itemName);
-                            $baseName = trim($baseName);
-
-                            if ($baseName !== $itemName) {
-                                $existingProduct = productsModel::where('name01', 'like', $baseName . '%')
-                                    ->where('account', $accountId)
-                                    ->first();
-                            }
-                        }
-
-                        if ($existingProduct) {
-                            $existingProduct->name01 = $itemName;
-                            $existingProduct->category = $category;
-                            $existingProduct->quantity = $total;
-                            $existingProduct->save();
-
-                            $snapshotsToInsert[] = [
-                                'snapshot_date' => $date,
-                                'product_id' => $existingProduct->product_id,
-                                'category' => $existingProduct->category ?? '',
-                                'opening_stock' => $openingStock,
-                                'closing_stock' => $closingStock,
-                                'created_at' => now(),
-                                'updated_at' => now(),
-                            ];
-
-                            $updated++;
-                            $results[] = "Updated: {$itemName} (qty={$total}, category={$category})";
-                        } else {
-                            $apiItemId = $item['item_id'] ?? null;
-                            if ($apiItemId) {
-                                $existingById = productsModel::where('product_id', $apiItemId)
-                                    ->where('account', $accountId)
-                                    ->first();
-                            }
-
-                            if ($existingById ?? false) {
-                                $existingById->name01 = $itemName;
-                                $existingById->category = $category;
-                                $existingById->quantity = $total;
-                                $existingById->save();
-
-                                $snapshotsToInsert[] = [
-                                    'snapshot_date' => $date,
-                                    'product_id' => $existingById->product_id,
-                                    'category' => $existingById->category ?? '',
-                                    'opening_stock' => $openingStock,
-                                    'closing_stock' => $closingStock,
-                                    'created_at' => now(),
-                                    'updated_at' => now(),
-                                ];
-
-                                $updated++;
-                                $results[] = "Updated: {$itemName} (qty={$total}, category={$category})";
-                            } else {
-                                $product = new productsModel();
-                                $product->product_id = $item['item_id'] ?: (string) \Ramsey\Uuid\Uuid::uuid4();
-                                $product->name01 = $itemName;
-                                $product->name02 = '';
-                                $product->category = $category;
-                                $product->unit = 'pieces';
-                                $product->quantity = $total;
-                                $product->bPrice = 0;
-                                $product->sPrice = 0;
-                                $product->wholesale = 0;
-                                $product->discount = 0;
-                                $product->account = $accountId;
-                                $product->save();
-
-                                $snapshotsToInsert[] = [
-                                    'snapshot_date' => $date,
-                                    'product_id' => $product->product_id,
-                                    'category' => $category,
-                                    'opening_stock' => $openingStock,
-                                    'closing_stock' => $closingStock,
-                                    'created_at' => now(),
-                                    'updated_at' => now(),
-                                ];
-
-                                $created++;
-                                $results[] = "Created: {$itemName} (qty={$total}, category={$category})";
-                            }
-                        }
-                    }
-
-                    if (!empty($snapshotsToInsert)) {
-
-    $deduped = [];
-    foreach ($snapshotsToInsert as $snap) {
-        $deduped[$snap['product_id'] . '|' . ($snap['category'] ?? '')] = $snap;
-    }
-    DailyStockSnapshot::insert(array_values($deduped));
-}
-
-                    return response()->json([
-                        'success' => true,
-                        'updated' => $updated,
-                        'created' => $created,
-                        'skipped' => $skipped,
-                        'message' => "Synced {$updated} items, created {$created} items, skipped {$skipped} items.",
-                        'results' => $results,
-                        'items' => $items,
-                    ]);
-                }
-
-                return response()->json(['error' => 'MainStore API error: ' . $retryResponse->status(), 'details' => $retryResponse->body()], $retryResponse->status());
             }
 
-            return response()->json(['error' => 'MainStore API error: ' . $response->status(), 'details' => $response->body()], $response->status());
+            if ($existingProduct) {
+                $existingProduct->name01 = $itemName;
+                $existingProduct->category = $category;
+                $existingProduct->quantity = $total;
+                $existingProduct->save();
+
+                $snapshotsToInsert[] = [
+                    'snapshot_date' => $date,
+                    'product_id' => $existingProduct->product_id,
+                    'category' => $existingProduct->category ?? '',
+                    'opening_stock' => $openingStock,
+                    'closing_stock' => $closingStock,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+
+                $updated++;
+                $results[] = "Updated: {$itemName} (qty={$total}, category={$category})";
+            } else {
+                $apiItemId = $item['item_id'] ?? null;
+                if ($apiItemId) {
+                    $existingById = productsModel::where('product_id', $apiItemId)
+                        ->where('account', $accountId)
+                        ->first();
+                }
+
+                if ($existingById ?? false) {
+                    $existingById->name01 = $itemName;
+                    $existingById->category = $category;
+                    $existingById->quantity = $total;
+                    $existingById->save();
+
+                    $snapshotsToInsert[] = [
+                        'snapshot_date' => $date,
+                        'product_id' => $existingById->product_id,
+                        'category' => $existingById->category ?? '',
+                        'opening_stock' => $openingStock,
+                        'closing_stock' => $closingStock,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+
+                    $updated++;
+                    $results[] = "Updated: {$itemName} (qty={$total}, category={$category})";
+                } else {
+                    $productId = $apiItemId ?: (string) Uuid::uuid4();
+
+                    $existingByIdGlobal = productsModel::where('product_id', $productId)->first();
+                    if ($existingByIdGlobal) {
+                        $existingByIdGlobal->delete();
+                    }
+
+                    $product = new productsModel();
+                    $product->product_id = $productId;
+                    $product->name01 = $itemName;
+                    $product->name02 = '';
+                    $product->category = $category;
+                    $product->unit = 'pieces';
+                    $product->quantity = $total;
+                    $product->bPrice = 0;
+                    $product->sPrice = 0;
+                    $product->wholesale = 0;
+                    $product->discount = 0;
+                    $product->account = $accountId;
+                    $product->save();
+
+                    $snapshotsToInsert[] = [
+                        'snapshot_date' => $date,
+                        'product_id' => $product->product_id,
+                        'category' => $category,
+                        'opening_stock' => $openingStock,
+                        'closing_stock' => $closingStock,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+
+                    $created++;
+                    $results[] = "Created: {$itemName} (qty={$total}, category={$category})";
+                }
+            }
         }
-        catch (\Exception $e) {
-            return response()->json(['error' => 'MainStore API request failed: ' . $e->getMessage()], 500);
+
+        if (!empty($snapshotsToInsert)) {
+            $deduped = [];
+            foreach ($snapshotsToInsert as $snap) {
+                $deduped[$snap['product_id'] . '|' . ($snap['category'] ?? '')] = $snap;
+            }
+            DailyStockSnapshot::insert(array_values($deduped));
         }
+
+        \Log::info('MainStore sync_products auto-create completed', [
+            'date' => $date,
+            'account' => $accountId,
+            'updated' => $updated,
+            'created' => $created,
+            'skipped' => $skipped,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'updated' => $updated,
+            'created' => $created,
+            'skipped' => $skipped,
+            'message' => "Synced {$updated} items, created {$created} items, skipped {$skipped} items.",
+            'results' => $results,
+            'items' => $items,
+        ]);
+    }
+
+    private function fetchMainStoreStockItems($token, $date)
+    {
+        try {
+            $response = Http::withoutVerifying()
+                ->withToken($token)
+                ->timeout(30)
+                ->get(config('services.mainstore.url') . '/stock/report', [
+                    'start_date' => $date,
+                    'end_date' => $date,
+                ]);
+            $status = $response->status();
+            if ($status >= 400) {
+                return ['status' => $status, 'items' => null];
+            }
+            $payload = $response->json();
+            return ['status' => $status, 'items' => $payload['data']['items'] ?? []];
+        } catch (\Throwable $e) {
+            \Log::warning('MainStore stock fetch failed: ' . $e->getMessage());
+            return ['status' => 0, 'items' => null];
+        }
+    }
+
+    private function createMissingMainStoreItems(array $items, $accountId, $date)
+    {
+        $created = 0;
+        $snapshots = [];
+        foreach ($items as $item) {
+            $itemName = trim($item['item_name'] ?? '');
+            if (empty($itemName)) {
+                continue;
+            }
+            $apiItemId = $item['item_id'] ?? null;
+            $category = $this->deriveMainStoreCategory($itemName);
+            $total = (int) ($item['quantity'] ?? $item['total'] ?? $item['closing_stock'] ?? 0);
+            $productId = $apiItemId ?: (string) Uuid::uuid4();
+
+            $exists = productsModel::where('product_id', $productId)
+                ->where('category', $category)
+                ->where('account', $accountId)
+                ->first();
+            if ($exists) {
+                continue;
+            }
+
+            $product = new productsModel();
+            $product->product_id = $productId;
+            $product->name01 = $itemName;
+            $product->name02 = '';
+            $product->category = $category;
+            $product->unit = 'pieces';
+            $product->quantity = $total;
+            $product->bPrice = 0;
+            $product->sPrice = 0;
+            $product->wholesale = 0;
+            $product->discount = 0;
+            $product->account = $accountId;
+            $product->save();
+
+            $snapshots[] = [
+                'snapshot_date' => $date,
+                'product_id' => $product->product_id,
+                'category' => $category,
+                'opening_stock' => $total,
+                'closing_stock' => $total,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+            $created++;
+        }
+
+        if (!empty($snapshots)) {
+            $deduped = [];
+            foreach ($snapshots as $snap) {
+                $deduped[$snap['product_id'] . '|' . ($snap['category'] ?? '')] = $snap;
+            }
+            DailyStockSnapshot::insert(array_values($deduped));
+        }
+
+        return response()->json([
+            'success' => true,
+            'created' => $created,
+            'message' => "Added {$created} item(s) from MainStore.",
+        ]);
+    }
+
+    private function deriveMainStoreCategory($name)
+    {
+        $lower = strtolower((string) $name);
+        if (str_contains($lower, 'ctn') || str_contains($lower, 'carton')) {
+            return 'CTN';
+        }
+        if (str_contains($lower, 'pc')) {
+            return 'PC';
+        }
+        return 'Others';
     }
 
     // sync_stock_range_method.php - insert between syncProductsFromMainStore and fetchMainStoreToken
@@ -7456,6 +7460,180 @@ return response()->json(['error' => 'MainStore API error: ' . $retryResponse->st
             return response()->json(['error' => 'MainStore API error: ' . $response->status(), 'details' => $response->body()], $response->status());
             }
             catch (\Exception $e) {
+            return response()->json(['error' => 'MainStore API request failed: ' . $e->getMessage()], 500);
+        }
+    }
+
+    public function supplierComparison(Request $req)
+    {
+        $user = Auth::user();
+        $selectedShopId = $req->input('shop', getCurrentShopId() ?? 7);
+        $dateFrom = $req->input('date_from', now()->startOfMonth()->format('Y-m-d'));
+        $dateTo = $req->input('date_to', now()->format('Y-m-d'));
+        $supplierId = $req->input('supplier_id');
+
+        $shops = getuserAccounts();
+
+        // Get all suppliers (vendors) for the shop
+        $allSuppliers = vendorModal::where('account', $selectedShopId)
+            ->orderBy('name', 'asc')
+            ->get();
+
+        // Get all credit receivings (isDebt=1, is_return=0) for the date range
+        $creditReceivings = recevingModel::where('isDebt', 1)
+            ->where('is_return', 0)
+            ->where('account', $selectedShopId)
+            ->whereDate('created_at', '>=', $dateFrom)
+            ->whereDate('created_at', '<=', $dateTo)
+            ->get();
+
+        // Remove exact duplicate product-line rows
+        $creditReceivings = $creditReceivings->unique(function ($r) {
+            return $r->receivingId . '|' . $r->productId . '|' . $r->quantity . '|' . $r->price;
+        });
+
+        // Get all payments for these receivings
+        $receivingIds = $creditReceivings->pluck('receivingId')->toArray();
+        $payments = [];
+        if (!empty($receivingIds)) {
+            $paymentRecords = madeni::whereIn('receivingsId', $receivingIds)
+                ->where('account', $selectedShopId)
+                ->get();
+            foreach ($paymentRecords as $payment) {
+                $payments[$payment->receivingsId] = ($payments[$payment->receivingsId] ?? 0) + $payment->amount;
+            }
+        }
+
+        // Get advance payments per supplier
+        $advancePayments = [];
+        $advanceRecords = madeni::whereNull('receivingsId')
+            ->where('account', $selectedShopId)
+            ->get();
+        foreach ($advanceRecords as $advance) {
+            $advancePayments[$advance->supplierId] = ($advancePayments[$advance->supplierId] ?? 0) + $advance->amount;
+        }
+
+        // Build local supplier data
+        $localSuppliers = [];
+        foreach ($allSuppliers as $supplier) {
+            if ($supplierId && $supplier->id != $supplierId) {
+                continue;
+            }
+
+            $supplierReceivings = $creditReceivings->where('supplier', $supplier->id);
+
+            $totalCredit = 0;
+            $totalPaid = 0;
+            $totalRemaining = 0;
+            $creditCount = 0;
+
+            foreach ($supplierReceivings->groupBy('receivingId') as $receivingId => $rows) {
+                $receiving = $rows->first();
+                $paid = $payments[$receivingId] ?? 0;
+                $lineTotal = $rows->sum(fn($r) => (float)($r->price ?? 0) * (int)($r->quantity ?? 0));
+                $remaining = $lineTotal - $paid;
+
+                $totalCredit += $lineTotal;
+                $totalPaid += $paid;
+                $totalRemaining += max(0, $remaining);
+                $creditCount++;
+            }
+
+            $advanceCredit = $advancePayments[$supplier->id] ?? 0;
+            $totalPaid += $advanceCredit;
+            $totalRemaining = $totalRemaining - $advanceCredit;
+
+            $localSuppliers[] = [
+                'supplier_id' => $supplier->id,
+                'supplier_name' => $supplier->name,
+                'opening_balance' => 0,
+                'credit_received' => $totalCredit,
+                'paid' => $totalPaid,
+                'remaining' => $totalRemaining,
+                'credit_count' => $creditCount,
+                'source' => 'local',
+            ];
+        }
+
+        // If a single supplier is requested, return detail
+        if ($supplierId && count($localSuppliers) === 1) {
+            return view('supplier-comparison', compact('localSuppliers', 'shops', 'selectedShopId', 'dateFrom', 'dateTo', 'supplierId'));
+        }
+
+        return view('supplier-comparison', compact('localSuppliers', 'shops', 'selectedShopId', 'dateFrom', 'dateTo'));
+    }
+
+    public function getMainStoreSupplierCredits(Request $req)
+    {
+        if (!canUser('credits')) {
+            return response()->json(['error' => 'Unauthorized: credits permission required'], 403);
+        }
+
+        $startDate = $req->input('start_date');
+        $endDate = $req->input('end_date');
+        $supplierId = $req->input('supplier_id');
+
+        try {
+            $token = Cache::get('mainstore_api_token');
+        } catch (\Throwable $e) {
+            $token = null;
+        }
+
+        if (!$token) {
+            $token = $this->fetchMainStoreToken();
+            if (!$token) {
+                return response()->json(['error' => 'Failed to authenticate with MainStore API'], 500);
+            }
+            try {
+                Cache::put('mainstore_api_token', $token, now()->addMinutes((int) config('services.mainstore.token_ttl', 50)));
+            } catch (\Throwable $e) {}
+        }
+
+        try {
+            $params = [];
+            if ($startDate) {
+                $params['start_date'] = $startDate;
+            }
+            if ($endDate) {
+                $params['end_date'] = $endDate;
+            }
+            if ($supplierId) {
+                $params['supplier_id'] = $supplierId;
+            }
+
+            $response = Http::withoutVerifying()
+                ->withToken($token)
+                ->timeout(30)
+                ->get(config('services.mainstore.url') . '/supplier_credits/summary', $params);
+
+            if ($response->successful()) {
+                return response()->json($response->json());
+            }
+
+            if ($response->status() === 401 || $response->status() === 403) {
+                try { Cache::forget('mainstore_api_token'); } catch (\Throwable $e) {}
+                $newToken = $this->fetchMainStoreToken();
+                if (!$newToken) {
+                    return response()->json(['error' => 'Failed to re-authenticate with MainStore API'], 500);
+                }
+                try {
+                    Cache::put('mainstore_api_token', $newToken, now()->addMinutes((int) config('services.mainstore.token_ttl', 50)));
+                } catch (\Throwable $e) {}
+
+                $retryResponse = Http::withoutVerifying()
+                    ->withToken($newToken)
+                    ->timeout(30)
+                    ->get(config('services.mainstore.url') . '/supplier_credits/summary', $params);
+
+                if ($retryResponse->successful()) {
+                    return response()->json($retryResponse->json());
+                }
+
+                return response()->json(['error' => 'MainStore API error: ' . $retryResponse->status(), 'details' => $retryResponse->body()], $retryResponse->status());
+            }
+
+            return response()->json(['error' => 'MainStore API error: ' . $response->status(), 'details' => $response->body()], $response->status());
+        } catch (\Exception $e) {
             return response()->json(['error' => 'MainStore API request failed: ' . $e->getMessage()], 500);
         }
     }

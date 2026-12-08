@@ -3,251 +3,305 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@lang('messages.view_receivings')</title>
     @include('links')
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.0/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=DM Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
+        /* =========================================================
+           KESSY POS BLUE THEME — main-receivings
+           Existing Blade markup, IDs, forms and JavaScript retained.
+           ========================================================= */
         :root {
-            --navy:       #0B1E3D;
-            --navy-mid:   #112952;
-            --navy-light: #1A3A6B;
-            --amber:      var(--theme-primary);
-            --amber-pale: #FEF3C7;
-            --emerald:    #059669;
-            --emerald-pale: #D1FAE5;
-            --rose:       #E11D48;
-            --rose-pale:  #FFE4E6;
-            --slate-100:  #F1F5F9;
-            --slate-200:  #E2E8F0;
-            --slate-400:  #94A3B8;
-            --slate-600:  #475569;
-            --slate-800:  #1E293B;
-            --white:      #FFFFFF;
+            --navy:         #084b87;
+            --navy-mid:     #0756a6;
+            --navy-light:   #0b66b2;
+            --amber:        #0b65b1;
+            --amber-pale:   #e8f2fc;
+            --emerald:      #07866b;
+            --emerald-pale: #e5f7f1;
+            --rose:         #e5485d;
+            --rose-pale:    #fff0f1;
+            --violet:       #7844d6;
+            --violet-pale:  #f1ebff;
+            --sky:          #0874c5;
+            --sky-pale:     #e8f3ff;
+            --slate-50:     #f5f9fd;
+            --slate-100:    #edf3f9;
+            --slate-200:    #dce7f1;
+            --slate-300:    #c5d5e5;
+            --slate-400:    #8da4bb;
+            --slate-500:    #607b96;
+            --slate-600:    #45627e;
+            --slate-700:    #2d4c69;
+            --slate-800:    #183a5a;
+            --white:        #ffffff;
+
+            --r:    6px;
+            --r-lg: 8px;
+            --shadow-sm: 0 2px 8px rgba(8,61,108,.06);
+            --shadow-md: 0 5px 16px rgba(8,61,108,.09);
+            --shadow-lg: 0 10px 28px rgba(8,61,108,.13);
         }
 
-        *, *::before, *::after { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'DM Sans', sans-serif;
-            background: #F0F4FA;
+            background: #f3f7fb;
             color: var(--slate-800);
             min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
         }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
 
         /* Main layout */
         .main-wrap {
             max-width: 1800px;
             margin: 0 auto;
-            padding: 1.25rem 1.5rem;
+            padding: 1.1rem 1.25rem 1.5rem;
         }
 
-        /* Page header */
+        /* Page header — flat white strip */
         .pg-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 1rem;
-            background: var(--navy);
-            border-radius: 12px;
-            padding: 1rem 1.5rem;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 8px 32px rgba(11,30,61,0.25);
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            padding: .25rem 0 .9rem;
+            margin-bottom: .55rem;
+            box-shadow: none;
         }
 
         .pg-title {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            color: var(--white);
-            font-size: 1.35rem;
+            gap: 0.7rem;
+            color: #064b86;
+            font-size: 1.42rem;
             font-weight: 700;
+            letter-spacing: -.35px;
         }
+        .pg-title span { color: #0871c2; }
 
         .pg-title-icon {
-            width: 40px;
-            height: 40px;
-            background: rgba(245,158,11,0.2);
-            border: 1px solid rgba(245,158,11,0.35);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--amber);
+            width: 40px; height: 40px;
+            background: #e8f2fc;
+            border: 1px solid #cfe2f5;
+            border-radius: var(--r-lg);
+            display: flex; align-items: center; justify-content: center;
+            color: #0866b2;
+            font-size: 1.05rem;
+            flex-shrink: 0;
         }
-
-        .pg-title span { color: var(--amber); }
 
         .btn-new-receiving {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            background: var(--amber);
-            color: var(--navy);
+            gap: .4rem;
+            background: #0866b2;
+            color: #fff;
             font-weight: 600;
-            font-size: 0.875rem;
-            padding: 0.55rem 1.1rem;
-            border-radius: 8px;
+            font-size: .75rem;
+            padding: .5rem .8rem;
+            border-radius: var(--r);
+            border: 1px solid #0866b2;
             text-decoration: none;
             transition: all 0.18s;
-            box-shadow: 0 2px 8px rgba(245,158,11,0.35);
+            box-shadow: 0 3px 8px rgba(8,102,178,.18);
+            letter-spacing: .01em;
         }
+        .btn-new-receiving i { font-size: .82rem; }
         .btn-new-receiving:hover {
-            background: #FBBF24;
+            background: #064f91;
+            border-color: #064f91;
             transform: translateY(-1px);
-            color: var(--navy);
+            color: #fff;
         }
 
         /* Alerts */
         .alert-custom {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
-            padding: 0.75rem 1.1rem;
-            border-radius: 10px;
-            font-size: 0.875rem;
+            gap: 0.6rem;
+            padding: .7rem .9rem;
+            border-radius: var(--r-lg);
+            font-size: .78rem;
             font-weight: 500;
-            margin-bottom: 1rem;
+            margin-bottom: .85rem;
         }
         .alert-success-custom {
             background: var(--emerald-pale);
-            border-left: 4px solid var(--emerald);
-            color: #065F46;
+            border-left: 3px solid var(--emerald);
+            color: #056f58;
         }
         .alert-danger-custom {
             background: var(--rose-pale);
-            border-left: 4px solid var(--rose);
-            color: #9F1239;
+            border-left: 3px solid var(--rose);
+            color: #c9314a;
         }
 
         /* Card panel */
         .card-panel {
             background: var(--white);
-            border-radius: 12px;
-            box-shadow: 0 2px 16px rgba(11,30,61,0.08);
+            border: 1px solid #dce7f1;
+            border-radius: var(--r-lg);
+            box-shadow: 0 2px 7px rgba(8,61,108,.045);
             overflow: hidden;
         }
 
-        /* Toolbar */
+        /* Toolbar — deep blue like table header */
         .toolbar {
-            background: var(--navy);
-            padding: 0.9rem 1.25rem;
+            background: #07569b;
+            padding: .65rem .9rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 0.75rem;
+            gap: .6rem;
         }
 
         .toolbar-left {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: .55rem;
             flex-wrap: wrap;
         }
 
         .toolbar-label {
-            color: rgba(255,255,255,0.75);
-            font-size: 0.82rem;
+            color: rgba(255,255,255,.85);
+            font-size: .78rem;
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: .35rem;
         }
+        .toolbar-label i { font-size: .82rem; color: #b8dcff; }
 
         .tbtn {
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: .35rem;
             font-family: 'DM Sans', sans-serif;
-            font-size: 0.8rem;
+            font-size: .72rem;
             font-weight: 600;
-            padding: 0.42rem 0.9rem;
-            border-radius: 7px;
-            border: none;
+            padding: .4rem .7rem;
+            border-radius: var(--r);
+            border: 1px solid transparent;
             cursor: pointer;
             transition: all 0.15s;
             text-decoration: none;
+            letter-spacing: .01em;
         }
-        .tbtn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .tbtn i { font-size: .78rem; }
+        .tbtn:hover { transform: translateY(-1px); }
 
-        .tbtn-success  { background: var(--emerald); color: #fff; }
-        .tbtn-primary  { background: var(--navy-light); color: #fff; border: 1px solid rgba(255,255,255,0.12); }
-        .tbtn-warning  { background: var(--amber); color: var(--navy); }
-        .tbtn-danger   { background: var(--rose); color: #fff; }
-        .tbtn-info     { background: #0284C7; color: #fff; }
-        .tbtn-ghost    { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.15); }
+        .tbtn-success  { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+        .tbtn-success:hover { background: #056f58; border-color: #056f58; }
+        .tbtn-primary  { background: #0866b2; color: #fff; border-color: #0866b2; }
+        .tbtn-primary:hover { background: #064f91; border-color: #064f91; }
+        .tbtn-warning  { background: #eaf4ff; color: #0756a6; border-color: #cfe2f5; }
+        .tbtn-warning:hover { background: #0756a6; color: #fff; border-color: #0756a6; }
+        .tbtn-danger   { background: var(--rose-pale); color: #c9314a; border-color: #f5b8c2; }
+        .tbtn-danger:hover { background: var(--rose); color: #fff; border-color: var(--rose); }
+        .tbtn-info     { background: #e8f3ff; color: #07569b; border-color: #cfe2f5; }
+        .tbtn-info:hover { background: #07569b; color: #fff; border-color: #07569b; }
+        .tbtn-ghost    { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.2); }
+        .tbtn-ghost:hover { background: rgba(255,255,255,.2); }
 
         /* Filter bar */
         .filter-bar {
-            background: var(--slate-100);
-            border-bottom: 1px solid var(--slate-200);
-            padding: 0.8rem 1.25rem;
+            background: #f5f9fd;
+            border-bottom: 1px solid #dce7f1;
+            padding: .6rem .9rem;
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 0.75rem;
+            gap: .55rem;
         }
 
         .filter-group {
             display: flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: .35rem;
         }
 
         .filter-label {
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--slate-600);
+            font-size: .66rem;
+            font-weight: 700;
+            color: var(--slate-500);
             text-transform: uppercase;
+            letter-spacing: .06em;
             white-space: nowrap;
         }
 
         .filter-input {
             font-family: 'DM Sans', sans-serif;
-            font-size: 0.825rem;
-            padding: 0.38rem 0.65rem;
-            border: 1.5px solid var(--slate-200);
-            border-radius: 7px;
-            background: var(--white);
+            font-size: .76rem;
+            padding: .35rem .6rem;
+            border: 1px solid #d4e1ed;
+            border-radius: var(--r);
+            background: #fff;
             outline: none;
+            color: var(--slate-800);
+            transition: border-color .18s, box-shadow .18s;
+            appearance: none;
+        }
+        select.filter-input {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%238da4bb' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3E/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right .55rem center;
+            padding-right: 1.8rem;
+            cursor: pointer;
         }
         .filter-input:focus {
-            border-color: var(--navy-light);
-            box-shadow: 0 0 0 3px rgba(26,58,107,0.1);
+            border-color: #0b68b4;
+            box-shadow: 0 0 0 3px rgba(11,104,180,.09);
         }
 
         /* Summary bar */
         .summary-bar {
             display: flex;
             align-items: center;
-            gap: 2rem;
-            padding: 0.7rem 1.25rem;
-            background: linear-gradient(90deg, #EBF0FA 0%, #F1F5F9 100%);
-            border-bottom: 1px solid var(--slate-200);
+            gap: 1.5rem;
+            padding: .65rem .9rem;
+            background: #f5f9fd;
+            border-bottom: 1px solid #dce7f1;
             flex-wrap: wrap;
         }
 
         .summary-stat {
             display: flex;
             flex-direction: column;
-            gap: 0.1rem;
+            gap: .1rem;
         }
 
         .summary-stat-label {
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: var(--slate-400);
+            font-size: .62rem;
+            font-weight: 700;
+            color: var(--slate-500);
             text-transform: uppercase;
+            letter-spacing: .06em;
         }
 
         .summary-stat-value {
             font-family: 'DM Mono', monospace;
-            font-size: 1rem;
-            font-weight: 500;
-            color: var(--navy);
+            font-size: .85rem;
+            font-weight: 600;
+            color: #084b87;
+            font-variant-numeric: tabular-nums;
         }
 
         /* Table */
@@ -260,107 +314,138 @@
         table.recv-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.845rem;
+            font-size: .74rem;
         }
 
         table.recv-table thead th {
-            background: var(--slate-100);
-            color: var(--slate-600);
-            font-size: 0.73rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            padding: 0.65rem 0.85rem;
-            border-bottom: 2px solid var(--slate-200);
+            background: #07569b;
+            color: #fff;
+            font-size: .66rem;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: .015em;
+            padding: .62rem .68rem;
+            border: 1px solid rgba(255,255,255,.13);
             position: sticky;
             top: 0;
             z-index: 5;
+            text-align: left;
+            white-space: nowrap;
         }
 
         table.recv-table tbody td {
-            padding: 0.6rem 0.85rem;
-            border-bottom: 1px solid var(--slate-200);
+            padding: .52rem .68rem;
+            border: 1px solid #e5edf5;
             vertical-align: middle;
+            color: #244866;
         }
 
-        table.recv-table tbody tr:hover td {
-            background: #EFF4FF;
-        }
+        table.recv-table tbody tr:nth-child(even) td { background: #f8fbfe; }
+        table.recv-table tbody tr:hover td { background: #edf6ff; }
 
-        .product-name { font-weight: 600; color: var(--navy); }
-        .mono { font-family: 'DM Mono', monospace; font-size: 0.825rem; }
-        .amount-total { font-weight: 500; color: var(--navy); }
+        .product-name { font-weight: 600; color: #164a78; font-size: .76rem; }
+        .mono { font-family: 'DM Mono', monospace; font-size: .72rem; color: #31516e; }
+        .amount-total { font-weight: 600; color: #084b87; }
 
         /* Badges */
         .badge-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.3rem;
-            font-size: 0.72rem;
-            font-weight: 600;
-            padding: 0.25rem 0.6rem;
+            gap: .3rem;
+            font-size: .68rem;
+            font-weight: 700;
+            padding: .22rem .55rem;
             border-radius: 20px;
+            letter-spacing: .01em;
+            white-space: nowrap;
         }
-        .badge-cash    { background: var(--emerald-pale); color: #065F46; }
-        .badge-credit  { background: var(--amber-pale); color: #92400E; }
-        .badge-approved { background: var(--emerald-pale); color: #065F46; }
-        .badge-pending  { background: var(--slate-100); color: var(--slate-600); }
-        .badge-returned { background: #EDE9FE; color: #5B21B6; }
+        .badge-cash     { background: var(--emerald-pale); color: #056f58; }
+        .badge-credit   { background: var(--amber-pale);   color: #07569b; }
+        .badge-approved { background: var(--emerald-pale); color: #056f58; }
+        .badge-pending  { background: var(--slate-100);    color: var(--slate-600); }
+        .badge-returned { background: var(--violet-pale);  color: var(--violet); }
 
         .person-cell {
             display: flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: .4rem;
+            font-size: .72rem;
         }
         .person-avatar {
             width: 24px;
             height: 24px;
-            border-radius: 50%;
-            background: var(--slate-200);
+            border-radius: 6px;
+            background: linear-gradient(135deg, #0756a6, #0870bd);
+            color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.65rem;
+            font-size: .62rem;
             font-weight: 700;
+            flex-shrink: 0;
         }
 
-        .action-wrap { display: flex; gap: 0.35rem; align-items: center; }
+        .action-wrap { display: flex; gap: .25rem; align-items: center; }
         .act-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 7px;
-            border: none;
+            width: 27px;
+            height: 26px;
+            border-radius: 5px;
+            border: 1px solid;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all 0.12s;
+            transition: all 0.15s;
+            background: #fff;
+            font-size: .72rem;
+            font-family: inherit;
         }
-        .act-btn:hover { filter: brightness(0.9); transform: scale(1.08); }
-        .act-delete  { background: var(--rose-pale); color: var(--rose); }
-        .act-approve { background: var(--emerald-pale); color: var(--emerald); }
-        .act-undo    { background: var(--amber-pale); color: #D97706; }
-        .act-print   { background: #E0F2FE; color: #0284C7; }
+        .act-btn i { font-size: .72rem; }
+        .act-btn:hover { transform: translateY(-1px); }
+        .act-delete  { background: var(--rose-pale); color: #c9314a; border-color: #f5b8c2; }
+        .act-delete:hover  { background: var(--rose); color: #fff; border-color: var(--rose); }
+        .act-approve { background: var(--emerald-pale); color: #056f58; border-color: #b8e5d5; }
+        .act-approve:hover { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+        .act-undo    { background: var(--amber-pale); color: #0756a6; border-color: #cfe2f5; }
+        .act-undo:hover { background: #0756a6; color: #fff; border-color: #0756a6; }
+        .act-print   { background: #e8f3ff; color: #07569b; border-color: #cfe2f5; }
+        .act-print:hover { background: #07569b; color: #fff; border-color: #07569b; }
 
         .form-check-input {
             width: 15px;
             height: 15px;
             cursor: pointer;
+            border: 1.5px solid #c5d5e5;
+            border-radius: 4px;
+        }
+        .form-check-input:checked {
+            background-color: #0866b2;
+            border-color: #0866b2;
+        }
+        .form-check-input:focus {
+            border-color: #0b68b4;
+            box-shadow: 0 0 0 3px rgba(11,104,180,.09);
         }
 
-        .empty-state { text-align: center; padding: 3.5rem 1rem; color: var(--slate-400); }
-        .empty-state i { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--slate-400); }
+        .empty-state i { font-size: 2.2rem; margin-bottom: .65rem; display: block; opacity: .35; }
+        .empty-state p { font-size: .78rem; }
 
         .collapsed-hint {
             padding: 2rem 1.25rem;
             text-align: center;
             color: var(--slate-400);
+            font-size: .78rem;
+        }
+        .collapsed-hint i { margin-right: .3rem; }
+
+        /* Supplier group header */
+        .supplier-group-header td {
+            border-bottom: 1px solid #dce7f1;
+            background: #f5f9fd;
         }
 
-        .supplier-group-header td { border-bottom: 1px solid var(--slate-200); }
-        .supplier-chevron { color: var(--slate-600); font-size: 0.9rem; }
-        .supplier-group-row[data-group] { }
-
-        /* PRINT STYLES - Hidden by default, appear only when printing */
+        /* PRINT STYLES */
         @media print {
             .sidenav, .pg-header, .toolbar, .filter-bar, .summary-bar,
             .act-btn, .action-wrap form, .tbtn, .btn-new-receiving,
@@ -387,25 +472,25 @@
                 display: flex !important;
                 justify-content: space-between !important;
                 margin-bottom: 20px !important;
-                border-bottom: 2px solid #0B1E3D !important;
+                border-bottom: 2px solid #084b87 !important;
                 padding-bottom: 10px !important;
             }
 
             .print-title {
-                font-size: 24px !important;
+                font-size: 22px !important;
                 font-weight: bold !important;
-                color: #0B1E3D !important;
+                color: #084b87 !important;
             }
 
             .print-date {
                 font-size: 12px !important;
-                color: #666 !important;
+                color: #607b96 !important;
             }
 
             .print-summary {
                 margin: 15px 0 !important;
                 padding: 10px !important;
-                background: #f5f5f5 !important;
+                background: #f4f9fd !important;
                 border-radius: 8px !important;
             }
 
@@ -416,13 +501,13 @@
             }
 
             .print-table th, .print-table td {
-                border: 1px solid #ddd !important;
+                border: 1px solid #dce7f1 !important;
                 padding: 8px !important;
                 text-align: left !important;
             }
 
             .print-table th {
-                background: #f0f0f0 !important;
+                background: #eaf3fb !important;
                 font-weight: bold !important;
             }
 
@@ -434,267 +519,284 @@
         .receiving-print-area {
             display: none;
         }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-wrap { padding: .8rem; }
+            .pg-title { font-size: 1.2rem; }
+            .pg-title-icon { width: 34px; height: 34px; font-size: .9rem; }
+            .toolbar { padding: .55rem .75rem; }
+            .toolbar-left { width: 100%; }
+            .filter-bar { padding: .5rem .75rem; }
+            .summary-bar { gap: 1rem; padding: .5rem .75rem; }
+            .summary-stat-value { font-size: .78rem; }
+            .table-scroll { max-height: none; }
+        }
     </style>
 </head>
 <body>
-        @include('sidenav')
+    @include('sidenav')
 
-        <main class="main-content">
-            <div class="main-wrap">
+    <main class="main-content">
+        <div class="main-wrap">
 
-                {{-- Page Header --}}
-                <div class="pg-header">
-                    <div class="pg-title">
-                        <div class="pg-title-icon"><i class="bi bi-box-seam-fill"></i></div>
-                        {{ __('messages.main_store_receivings_page_header') }}
-                    </div>
-                    <a href="{{ url('make-receiving') }}" class="btn-new-receiving">
-                        <i class="bi bi-plus-circle-fill"></i> {{ __('messages.new_receiving') }}
-                    </a>
+            {{-- Page Header --}}
+            <div class="pg-header">
+                <div class="pg-title">
+                    <div class="pg-title-icon"><i class="bi bi-box-seam-fill"></i></div>
+                    {{ __('messages.main_store_receivings_page_header') }}
                 </div>
+                <a href="{{ url('make-receiving') }}" class="btn-new-receiving">
+                    <i class="bi bi-plus-circle-fill"></i> {{ __('messages.new_receiving') }}
+                </a>
+            </div>
 
-                {{-- Alerts --}}
-                @if(session('success'))
-                <div class="alert-custom alert-success-custom">
-                    <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
-                </div>
-                @endif
-                @if(session('error'))
-                <div class="alert-custom alert-danger-custom">
-                    <i class="bi bi-exclamation-triangle-fill"></i> {{ session('error') }}
-                </div>
-                @endif
+            {{-- Alerts --}}
+            @if(session('success'))
+            <div class="alert-custom alert-success-custom">
+                <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
+            </div>
+            @endif
+            @if(session('error'))
+            <div class="alert-custom alert-danger-custom">
+                <i class="bi bi-exclamation-triangle-fill"></i> {{ session('error') }}
+            </div>
+            @endif
 
-                {{-- Main Card --}}
-                <div class="card-panel">
+            {{-- Main Card --}}
+            <div class="card-panel">
 
-                    {{-- Toolbar with Print Button --}}
-                    <div class="toolbar">
-                        <div class="toolbar-left">
-                            <button type="button" class="tbtn tbtn-ghost" onclick="toggleTableData()" id="toggleBtn">
-                                <i class="bi bi-eye" id="toggleIcon"></i>
-                                <span id="toggleText">Show</span>
-                            </button>
-                            <div class="toolbar-label">
-                                <i class="bi bi-receipt"></i> {{ __('messages.receivings_list') }}
-                            </div>
-                        </div>
-                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                            <!-- NEW: Print Selected Button -->
-                            @if (canUser('print_receiving'))
-                            <button type="button" class="tbtn tbtn-info" onclick="printSelectedItems()">
-                                <i class="bi bi-printer-fill"></i> Print Selected
-                            </button>
-                            <!-- NEW: Print All Button -->
-                            <button type="button" class="tbtn tbtn-info" onclick="printAllItems()" style="background:#0F5B8C;">
-                                <i class="bi bi-printer"></i> Print All
-                            </button>
-                            @endif
-                            @if (canUser('approve_receiving'))
-                            <form method="POST" action="{{ route('approve-selected-receivings') }}" id="approveSelectedForm">
-                                @csrf
-                                <input type="hidden" name="shop" value="{{ $shopFilter }}">
-                                <button type="submit" class="tbtn tbtn-primary" onclick="return confirm('Approve selected receivings?')">
-                                    <i class="bi bi-check-circle"></i> Approve Selected
-                                </button>
-                            </form>
-                            @endif
-                            @if (canUser('undo_receiving'))
-                            <form method="POST" action="{{ route('undo-receivings') }}" id="undoForm">
-                                @csrf
-                                <button type="submit" class="tbtn tbtn-warning" onclick="return confirm('Undo selected receivings?')">
-                                    <i class="bi bi-arrow-counterclockwise"></i> Undo
-                                </button>
-                            </form>
-                            @endif
-                            @if (canUser('delete_receiving'))
-                            <form method="POST" action="{{ route('delete-selected-receivings') }}" id="deleteSelectedForm">
-                                @csrf
-                                <button type="submit" class="tbtn tbtn-danger" onclick="return confirm('Delete selected receivings?')">
-                                    <i class="bi bi-trash3"></i> Delete Selected
-                                </button>
-                            </form>
-                            @endif
+                {{-- Toolbar with Print Button --}}
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <button type="button" class="tbtn tbtn-ghost" onclick="toggleTableData()" id="toggleBtn">
+                            <i class="bi bi-eye" id="toggleIcon"></i>
+                            <span id="toggleText">Show</span>
+                        </button>
+                        <div class="toolbar-label">
+                            <i class="bi bi-receipt"></i> {{ __('messages.receivings_list') }}
                         </div>
                     </div>
-
-                    {{-- Filter Bar --}}
-                    <div class="filter-bar">
-                        <form method="GET" action="{{ url('main-receivings') }}" style="display:contents;">
-                            <div class="filter-group">
-                                <span class="filter-label">Shop</span>
-                                <select name="shop" class="filter-input" onchange="this.form.submit()">
-                                    <option value="" {{ empty($shopFilter) ? 'selected' : '' }}>All Shops</option>
-                                    @foreach($shops as $shop)
-                                        <option value="{{ $shop['id'] }}" {{ $shopFilter == $shop['id'] ? 'selected' : '' }}>
-                                            {{ $shop['name'] }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="filter-group">
-                                <span class="filter-label">Date</span>
-                                <input type="date" name="date" class="filter-input" value="{{ $selectedDate }}" onchange="this.form.submit()">
-                            </div>
-                            <div class="filter-group">
-                                <span class="filter-label">From</span>
-                                <input type="date" name="from_date" class="filter-input" value="{{ $fromDate }}" onchange="this.form.submit()">
-                            </div>
-                            <div class="filter-group">
-                                <span class="filter-label">To</span>
-                                <input type="date" name="to_date" class="filter-input" value="{{ $toDate }}" onchange="this.form.submit()">
-                            </div>
-                            <div class="filter-group">
-                                <span class="filter-label">Status</span>
-                                <select name="status" class="filter-input" onchange="this.form.submit()">
-                                    <option value="all" {{ $statusFilter == 'all' ? 'selected' : '' }}>All</option>
-                                    <option value="Pending" {{ $statusFilter == 'Pending' ? 'selected' : '' }}>Pending</option>
-                                    <option value="Approved" {{ $statusFilter == 'Approved' ? 'selected' : '' }}>Approved</option>
-                                    <option value="Returned" {{ $statusFilter == 'Returned' ? 'selected' : '' }}>Returned</option>
-                                </select>
-                            </div>
+                    <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                        @if (canUser('print_receiving'))
+                        <button type="button" class="tbtn tbtn-info" onclick="printSelectedItems()">
+                            <i class="bi bi-printer-fill"></i> Print Selected
+                        </button>
+                        <button type="button" class="tbtn tbtn-info" onclick="printAllItems()" style="background:#07569b;border-color:#07569b;color:#fff;">
+                            <i class="bi bi-printer"></i> Print All
+                        </button>
+                        @endif
+                        @if (canUser('approve_receiving'))
+                        <form method="POST" action="{{ route('approve-selected-receivings') }}" id="approveSelectedForm">
+                            @csrf
+                            <input type="hidden" name="shop" value="{{ $shopFilter }}">
+                            <button type="submit" class="tbtn tbtn-primary" onclick="return confirm('Approve selected receivings?')">
+                                <i class="bi bi-check-circle"></i> Approve Selected
+                            </button>
                         </form>
+                        @endif
+                        @if (canUser('undo_receiving'))
+                        <form method="POST" action="{{ route('undo-receivings') }}" id="undoForm">
+                            @csrf
+                            <button type="submit" class="tbtn tbtn-warning" onclick="return confirm('Undo selected receivings?')">
+                                <i class="bi bi-arrow-counterclockwise"></i> Undo
+                            </button>
+                        </form>
+                        @endif
+                        @if (canUser('delete_receiving'))
+                        <form method="POST" action="{{ route('delete-selected-receivings') }}" id="deleteSelectedForm">
+                            @csrf
+                            <button type="submit" class="tbtn tbtn-danger" onclick="return confirm('Delete selected receivings?')">
+                                <i class="bi bi-trash3"></i> Delete Selected
+                            </button>
+                        </form>
+                        @endif
                     </div>
+                </div>
 
-                    {{-- Summary Bar --}}
-                    @php
-                        $totalQty   = $products->sum('quantity');
-                        $totalValue = $products->sum(fn($p) => ($p->quantity ?? 0) * ($p->price ?? 0));
-                        $totalReturnValue = $totalReturnValue ?? 0;
-                        $approvedProducts = $products->where('status', 'Approved');
-                        $approvedQty = $approvedProducts->sum('quantity');
-                        $approvedValue = $approvedProducts->sum(fn($p) => ($p->quantity ?? 0) * ($p->price ?? 0));
-                        $pendingQty = $totalQty - $approvedQty;
-                    @endphp
-                    <div class="summary-bar">
-                        <div class="summary-stat"><span class="summary-stat-label">Items</span><span class="summary-stat-value">{{ number_format($products->count()) }}</span></div>
-                        <div class="summary-stat"><span class="summary-stat-label">Total Qty</span><span class="summary-stat-value">{{ number_format($totalQty) }}</span></div>
-                        <div class="summary-stat"><span class="summary-stat-label">Total Value</span><span class="summary-stat-value">Tsh {{ number_format($totalValue, 2) }}</span></div>
-                        <div class="summary-stat"><span class="summary-stat-label">Approved Qty</span><span class="summary-stat-value" style="color:#059669;">{{ number_format($approvedQty) }}</span></div>
-                        <div class="summary-stat"><span class="summary-stat-label">Approved Value</span><span class="summary-stat-value" style="color:#059669;">Tsh {{ number_format($approvedValue, 2) }}</span></div>
-                        <div class="summary-stat"><span class="summary-stat-label">Pending / Diff</span><span class="summary-stat-value" style="color:#92400E;">{{ number_format($pendingQty) }}</span></div>
-                        <div class="summary-stat"><span class="summary-stat-label">Return Value</span><span class="summary-stat-value">{{ number_format($totalReturnValue, 2) }}</span></div>
-                    </div>
+                {{-- Filter Bar --}}
+                <div class="filter-bar">
+                    <form method="GET" action="{{ url('main-receivings') }}" style="display:contents;">
+                        <div class="filter-group">
+                            <span class="filter-label">Shop</span>
+                            <select name="shop" class="filter-input" onchange="this.form.submit()">
+                                <option value="" {{ empty($shopFilter) ? 'selected' : '' }}>All Shops</option>
+                                @foreach($shops as $shop)
+                                    <option value="{{ $shop['id'] }}" {{ $shopFilter == $shop['id'] ? 'selected' : '' }}>
+                                        {{ $shop['name'] }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">Date</span>
+                            <input type="date" name="date" class="filter-input" value="{{ $selectedDate }}" onchange="this.form.submit()">
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">From</span>
+                            <input type="date" name="from_date" class="filter-input" value="{{ $fromDate }}" onchange="this.form.submit()">
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">To</span>
+                            <input type="date" name="to_date" class="filter-input" value="{{ $toDate }}" onchange="this.form.submit()">
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">Status</span>
+                            <select name="status" class="filter-input" onchange="this.form.submit()">
+                                <option value="all" {{ $statusFilter == 'all' ? 'selected' : '' }}>All</option>
+                                <option value="Pending" {{ $statusFilter == 'Pending' ? 'selected' : '' }}>Pending</option>
+                                <option value="Approved" {{ $statusFilter == 'Approved' ? 'selected' : '' }}>Approved</option>
+                                <option value="Returned" {{ $statusFilter == 'Returned' ? 'selected' : '' }}>Returned</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
 
-                    {{-- Table Body --}}
-                    <div id="receivingsBody" style="display:none;">
-                        <div class="table-scroll">
-                            <table class="recv-table" id="receivingsTable">
-                                <thead>
-                                    <tr>
-                                        <th width="36"><input type="checkbox" id="selectAll" class="form-check-input" onclick="toggleSelectAll()"></th>
-                                        <th>#</th><th>Date</th><th>Product</th><th>Qty</th><th>Cost</th><th>Total</th>
-                                        <th>Status</th><th>Payment</th><th>Supplier</th><th>Allocated</th><th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
+                {{-- Summary Bar --}}
+                @php
+                    $totalQty   = $products->sum('quantity');
+                    $totalValue = $products->sum(fn($p) => ($p->quantity ?? 0) * ($p->price ?? 0));
+                    $totalReturnValue = $totalReturnValue ?? 0;
+                    $approvedProducts = $products->where('status', 'Approved');
+                    $approvedQty = $approvedProducts->sum('quantity');
+                    $approvedValue = $approvedProducts->sum(fn($p) => ($p->quantity ?? 0) * ($p->price ?? 0));
+                    $pendingQty = $totalQty - $approvedQty;
+                @endphp
+                <div class="summary-bar">
+                    <div class="summary-stat"><span class="summary-stat-label">Items</span><span class="summary-stat-value">{{ number_format($products->count()) }}</span></div>
+                    <div class="summary-stat"><span class="summary-stat-label">Total Qty</span><span class="summary-stat-value">{{ number_format($totalQty) }}</span></div>
+                    <div class="summary-stat"><span class="summary-stat-label">Total Value</span><span class="summary-stat-value">Tsh {{ number_format($totalValue, 2) }}</span></div>
+                    <div class="summary-stat"><span class="summary-stat-label">Approved Qty</span><span class="summary-stat-value" style="color:#07866b;">{{ number_format($approvedQty) }}</span></div>
+                    <div class="summary-stat"><span class="summary-stat-label">Approved Value</span><span class="summary-stat-value" style="color:#07866b;">Tsh {{ number_format($approvedValue, 2) }}</span></div>
+                    <div class="summary-stat"><span class="summary-stat-label">Pending / Diff</span><span class="summary-stat-value" style="color:#07569b;">{{ number_format($pendingQty) }}</span></div>
+                    <div class="summary-stat"><span class="summary-stat-label">Return Value</span><span class="summary-stat-value">{{ number_format($totalReturnValue, 2) }}</span></div>
+                </div>
+
+                {{-- Table Body --}}
+                <div id="receivingsBody" style="display:none;">
+                    <div class="table-scroll">
+                        <table class="recv-table" id="receivingsTable">
+                            <thead>
+                                <tr>
+                                    <th width="36"><input type="checkbox" id="selectAll" class="form-check-input" onclick="toggleSelectAll()"></th>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>Product</th>
+                                    <th>Qty</th>
+                                    <th>Cost</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Payment</th>
+                                    <th>Supplier</th>
+                                    <th>Allocated</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @php
+                                    $grouped = $products->groupBy('supplierName');
+                                    $globalIndex = 0;
+                                @endphp
+                                @foreach($grouped as $supplier => $items)
                                     @php
-                                        $grouped = $products->groupBy('supplierName');
-                                        $globalIndex = 0;
+                                        $supplierInitials = strtoupper(substr($supplier, 0, 2));
+                                        $groupTotalQty = $items->sum('quantity');
+                                        $groupTotalValue = $items->sum(fn($i) => ($i->quantity ?? 0) * ($i->price ?? 0));
+                                        $groupApprovedQty = $items->where('status', 'Approved')->sum('quantity');
+                                        $groupPendingQty = $groupTotalQty - $groupApprovedQty;
+                                        $collapseId = 'supplier-group-' . md5($supplier);
+                                        $allGroupIds[] = $collapseId;
                                     @endphp
-                                    @foreach($grouped as $supplier => $items)
-                                        @php
-                                            $supplierInitials = strtoupper(substr($supplier, 0, 2));
-                                            $groupTotalQty = $items->sum('quantity');
-                                            $groupTotalValue = $items->sum(fn($i) => ($i->quantity ?? 0) * ($i->price ?? 0));
-                                            $groupApprovedQty = $items->where('status', 'Approved')->sum('quantity');
-                                            $groupPendingQty = $groupTotalQty - $groupApprovedQty;
-                                            $collapseId = 'supplier-group-' . md5($supplier);
-                                            $allGroupIds[] = $collapseId;
-                                        @endphp
-                                        <tr class="supplier-group-header" style="background:#F8FAFC;cursor:pointer;" onclick="toggleSupplierGroup('{{ $collapseId }}')">
-                                            <td colspan="12" style="padding:0.6rem 0.85rem;border-bottom:1px solid var(--slate-200);">
-                                                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
-                                                    <div style="display:flex;align-items:center;gap:0.6rem;">
-                                                        <div class="person-avatar" style="background:#E2E8F0;color:#1E293B;">{{ $supplierInitials }}</div>
-                                                        <div>
-                                                            <div style="font-weight:700;color:#0F172A;font-size:0.9rem;">{{ $supplier }}</div>
-                                                            <div style="font-size:0.72rem;color:#64748B;">{{ $items->count() }} item(s) &nbsp;|&nbsp; Qty: {{ number_format($groupTotalQty) }} &nbsp;|&nbsp; Value: Tsh {{ number_format($groupTotalValue, 2) }} &nbsp;|&nbsp; Approved: {{ number_format($groupApprovedQty) }} &nbsp;|&nbsp; Pending: {{ number_format($groupPendingQty) }}</div>
-                                                        </div>
+                                    <tr class="supplier-group-header" style="background:#F8FAFC;cursor:pointer;" onclick="toggleSupplierGroup('{{ $collapseId }}')">
+                                        <td colspan="12" style="padding:0.6rem 0.85rem;border-bottom:1px solid #dce7f1;">
+                                            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+                                                <div style="display:flex;align-items:center;gap:0.6rem;">
+                                                    <div class="person-avatar">{{ $supplierInitials }}</div>
+                                                    <div>
+                                                        <div style="font-weight:700;color:#0F172A;font-size:0.9rem;">{{ $supplier }}</div>
+                                                        <div style="font-size:0.72rem;color:#64748B;">{{ $items->count() }} item(s) &nbsp;|&nbsp; Qty: {{ number_format($groupTotalQty) }} &nbsp;|&nbsp; Value: Tsh {{ number_format($groupTotalValue, 2) }} &nbsp;|&nbsp; Approved: {{ number_format($groupApprovedQty) }} &nbsp;|&nbsp; Pending: {{ number_format($groupPendingQty) }}</div>
                                                     </div>
-                                                    <div style="display:flex;align-items:center;gap:0.5rem;">
-                                                        <i class="bi bi-chevron-down supplier-chevron" id="chevron-{{ $collapseId }}" style="transition:transform 0.2s;"></i>
-                                                    </div>
+                                                </div>
+                                                <div style="display:flex;align-items:center;gap:0.5rem;">
+                                                    <i class="bi bi-chevron-down supplier-chevron" id="chevron-{{ $collapseId }}" style="transition:transform 0.2s;"></i>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @foreach($items as $item)
+                                        @php $globalIndex++; @endphp
+                                        <tr class="supplier-group-row" data-group="{{ $collapseId }}" data-product-id="{{ $item->productId }}" data-product-name="{{ $item->productName }}"
+                                            data-quantity="{{ $item->quantity }}" data-price="{{ $item->price }}"
+                                            data-status="{{ $item->status }}" data-payment="{{ $item->isDebt == 1 ? 'Credit' : 'Cash' }}"
+                                            data-supplier="{{ $item->supplierName }}"
+                                            data-allocated="{{ $item->accountName }}"
+                                            data-date="{{ date('M d, Y', strtotime($item->created_at)) }}">
+                                            <td><input type="checkbox" name="product_ids[]" value="{{ $item->id }}" class="item-checkbox form-check-input"></td>
+                                            <td>{{ $globalIndex }}</td>
+                                            <td>{{ date('M d, Y', strtotime($item->created_at)) }}</td>
+                                            <td><span class="product-name">{{ $item->productName }}</span></td>
+                                            <td><span class="mono">{{ number_format($item->quantity) }}</span></td>
+                                            <td><span class="mono">Tsh {{ number_format($item->price, 2) }}</span></td>
+                                            <td><span class="mono amount-total">Tsh {{ number_format($item->price * $item->quantity, 2) }}</span></td>
+                                            <td>
+                                                @if($item->status == 'Approved')<span class="badge-pill badge-approved">Approved</span>
+                                                @elseif($item->status == 'Returned')<span class="badge-pill badge-returned">Returned</span>
+                                                @else<span class="badge-pill badge-pending">Pending</span>@endif
+                                            </td>
+                                            <td>
+                                                @if($item->isDebt == 1)<span class="badge-pill badge-credit">Credit</span>
+                                                @else<span class="badge-pill badge-cash">Cash</span>@endif
+                                            </td>
+                                            <td>
+                                                <div class="person-cell"><div class="person-avatar">{{ substr($item->supplierName, 0, 2) }}</div>{{ $item->supplierName }}</div>
+                                            </td>
+                                            <td>
+                                                <div class="person-cell"><div class="person-avatar">{{ substr($item->accountName, 0, 2) }}</div>{{ $item->accountName }}</div>
+                                            </td>
+                                            <td>
+                                                <div class="action-wrap">
+                                                    <form method="post">
+                                                        @csrf
+                                                        <input type="hidden" value="{{ $item->id }}" name="product_id">
+                                                        <input type="hidden" name="action" value="delete">
+                                                        @if (canUser('delete_receiving'))
+                                                        <button formaction="{{ url('dltrestock') }}" class="act-btn act-delete" onclick="return confirm('Delete?')"><i class="bi bi-trash3"></i></button>
+                                                        @endif
+                                                    </form>
+                                                    @if($item->status != 'Approved' && $item->status != 'Returned')
+                                                    <form method="post">
+                                                        @csrf
+                                                        <input type="hidden" name="product_id" value="{{ $item->id }}">
+                                                        @if (canUser('approve_receiving'))
+                                                        <button formaction="{{ url('restockProd') }}" class="act-btn act-approve"><i class="bi bi-check-lg"></i></button>
+                                                        @endif
+                                                    </form>
+                                                    @endif
+                                                    @if (canUser('print_receiving'))
+                                                    <button type="button" class="act-btn act-print" onclick="printSingleItem(this)" data-id="{{ $item->id }}"><i class="bi bi-printer"></i></button>
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>
-                                        @foreach($items as $item)
-                                            @php $globalIndex++; @endphp
-                                            <tr class="supplier-group-row" data-group="{{ $collapseId }}" data-product-id="{{ $item->productId }}" data-product-name="{{ $item->productName }}" 
-                                                data-quantity="{{ $item->quantity }}" data-price="{{ $item->price }}" 
-                                                data-status="{{ $item->status }}" data-payment="{{ $item->isDebt == 1 ? 'Credit' : 'Cash' }}"
-                                                data-supplier="{{ $item->supplierName }}"
-                                                data-allocated="{{ $item->accountName }}"
-                                                data-date="{{ date('M d, Y', strtotime($item->created_at)) }}">
-                                                <td><input type="checkbox" name="product_ids[]" value="{{ $item->id }}" class="item-checkbox form-check-input"></td>
-                                                <td>{{ $globalIndex }}</td>
-                                                <td>{{ date('M d, Y', strtotime($item->created_at)) }}</td>
-                                                <td><span class="product-name">{{ $item->productName }}</span></td>
-                                                <td><span class="mono">{{ number_format($item->quantity) }}</span></td>
-                                                <td><span class="mono">Tsh {{ number_format($item->price, 2) }}</span></td>
-                                                <td><span class="mono amount-total">Tsh {{ number_format($item->price * $item->quantity, 2) }}</span></td>
-                                                <td>
-                                                    @if($item->status == 'Approved')<span class="badge-pill badge-approved">Approved</span>
-                                                    @elseif($item->status == 'Returned')<span class="badge-pill badge-returned">Returned</span>
-                                                    @else<span class="badge-pill badge-pending">Pending</span>@endif
-                                                 </td>
-                                                <td>
-                                                    @if($item->isDebt == 1)<span class="badge-pill badge-credit">Credit</span>
-                                                    @else<span class="badge-pill badge-cash">Cash</span>@endif
-                                                 </td>
-                                                <td>
-                                                    <div class="person-cell"><div class="person-avatar">{{ substr($item->supplierName, 0, 2) }}</div>
-                                                    {{ $item->supplierName }}</div>
-                                                 </td>
-                                                <td>
-                                                    <div class="person-cell"><div class="person-avatar">{{ substr($item->accountName, 0, 2) }}</div>
-                                                    {{ $item->accountName }}</div>
-                                                 </td>
-                                                <td>
-                                                    <div class="action-wrap">
-                                                        <form method="post">
-                                                            @csrf
-                                                            <input type="hidden" value="{{ $item->id }}" name="product_id">
-                                                            <input type="hidden" name="action" value="delete">
-                                                            @if (canUser('delete_receiving'))
-                                                            <button formaction="{{ url('dltrestock') }}" class="act-btn act-delete" onclick="return confirm('Delete?')"><i class="bi bi-trash3"></i>
-                                                            </button>                                        
-                                                            @endif
-                                                        </form>
-                                                        @if($item->status != 'Approved' && $item->status != 'Returned')
-                                                        <form method="post">
-                                                            @csrf
-                                                            <input type="hidden" name="product_id" value="{{ $item->id }}">
-                                                            @if (canUser('approve_receiving'))
-                                                            <button formaction="{{ url('restockProd') }}" class="act-btn act-approve"><i class="bi bi-check-lg"></i>
-                                                            </button>
-                                                            @endif
-                                                        </form>
-                                                        @endif
-                                                        @if (canUser('print_receiving'))
-                                                        <button type="button" class="act-btn act-print" onclick="printSingleItem(this)" data-id="{{ $item->id }}"><i class="bi bi-printer"></i></button>
-                                                        @endif
-                                                    </div>
-                                                 </td>
-                                             </tr>
-                                        @endforeach
                                     @endforeach
-                                    @if($products->isEmpty())
-                                    <tr><td colspan="12"><div class="empty-state"><i class="bi bi-inbox"></i><p>No receivings found.</p></div></td></tr>
-                                    @endif
-                                </tbody>
-                            </table>
-                        </div>
+                                @endforeach
+                                @if($products->isEmpty())
+                                <tr><td colspan="12"><div class="empty-state"><i class="bi bi-inbox"></i><p>No receivings found.</p></div></td></tr>
+                                @endif
+                            </tbody>
+                        </table>
                     </div>
-
-                    <div id="collapsedHint"><div class="collapsed-hint"><i class="bi bi-table"></i> Click <strong>Show</strong> to expand the receivings table</div></div>
                 </div>
+
+                <div id="collapsedHint"><div class="collapsed-hint"><i class="bi bi-table"></i> Click <strong>Show</strong> to expand the receivings table</div></div>
             </div>
-        </main>
+        </div>
+    </main>
 
     {{-- Hidden print area --}}
     <div id="printArea" class="receiving-print-area"></div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
     const STORAGE_KEY = 'receivingsTableVisible';
 
@@ -801,7 +903,7 @@
             const qty = parseFloat(item.quantity?.replace(/,/g, '')) || 0;
             return sum + qty;
         }, 0);
-        
+
         const totalValue = items.reduce((sum, item) => {
             const total = parseFloat(item.total?.replace(/[^0-9.-]/g, '')) || 0;
             return sum + total;
@@ -850,10 +952,9 @@
         const printArea = document.getElementById('printArea');
         printArea.innerHTML = html;
         printArea.style.display = 'block';
-        
+
         window.print();
-        
-        // Reset after print
+
         setTimeout(() => {
             printArea.style.display = 'none';
             printArea.innerHTML = '';
@@ -886,6 +987,5 @@
     });
     </script>
     @include('footer')
-
 </body>
 </html>

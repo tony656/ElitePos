@@ -3,204 +3,582 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>{{ __('messages.shop_daily_item_report') }} — {{ date('F d, Y', strtotime($fromDate ?? date('Y-m-d'))) }} to {{ date('F d, Y', strtotime($toDate ?? date('Y-m-d'))) }}</title>
     @include("links")
+    
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.0/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root {
-            --bg: #F7F6F2;
-            --surface: #FFFFFF;
-            --border: #E4E2DA;
-            --border-md: #CECCC4;
-            --text: #0B1E3D;
-            --muted: #7A7870;
-            --accent: var(--theme-primary);
-            --green: #1A6B45;
-            --green-bg: #E6F4ED;
-            --red: #B63A2F;
-            --red-bg: #FDECEA;
-            --amber: var(--theme-primary);
-            --amber-bg: #FEF3D7;
-            --purple: #1A3A6B;
-            --purple-bg: #EEECFA;
-            --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-            --radius: 10px;
-            --radius-sm: 6px;
+            --navy:         #084b87;
+            --navy-mid:     #0756a6;
+            --navy-light:   #0b66b2;
+            --amber:        #0b65b1;
+            --amber-pale:   #e8f2fc;
+            --emerald:      #07866b;
+            --emerald-pale: #e5f7f1;
+            --rose:         #e5485d;
+            --rose-pale:    #fff0f1;
+            --violet:       #7844d6;
+            --violet-pale:  #f1ebff;
+            --sky:          #0874c5;
+            --sky-pale:     #e8f3ff;
+            --fuchsia:      #c026a8;
+            --fuchsia-pale: #fceafa;
+            --slate-50:     #f5f9fd;
+            --slate-100:    #edf3f9;
+            --slate-200:    #dce7f1;
+            --slate-300:    #c5d5e5;
+            --slate-400:    #8da4bb;
+            --slate-500:    #607b96;
+            --slate-600:    #45627e;
+            --slate-700:    #2d4c69;
+            --slate-800:    #183a5a;
+            --white:        #ffffff;
+            --font:         'DM Sans', system-ui, sans-serif;
+            --radius:       8px;
+            --radius-sm:    6px;
+            --shadow-sm:    0 2px 8px rgba(8, 61, 108, .06);
+            --shadow-md:    0 5px 16px rgba(8, 61, 108, .09);
+            --shadow-lg:    0 10px 28px rgba(8, 61, 108, .13);
         }
-        body { background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
-        .layout { display: flex; min-height: 100vh; }
-        .sidebar-wrap { flex-shrink: 0; }
-        .main { flex: 1; min-width: 0; padding: 2rem 2.5rem; }
 
-        .page-header {
-            display: flex; align-items: flex-start; justify-content: space-between;
-            margin-bottom: 2rem; gap: 1rem; flex-wrap: wrap; background: #0B1E3D;
-            color: #fff; padding: 20px; border-radius: 10px;
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background: #f3f7fb;
+            color: var(--slate-800);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
         }
-        .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
-        .page-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
 
-        .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
 
-        .date-form { display: flex; border: 1px solid var(--border-md); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); }
-        .date-form input[type=date] {
-            border: none; outline: none; padding: 7px 12px; font-size: 13px;
-            background: transparent; color: var(--text);
+        .wrap { padding: 1.1rem 1.25rem 1.5rem; max-width: 1800px; margin: 0 auto; }
+
+        /* ── Page header ── */
+        .pg-header {
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            padding: .25rem 0 .9rem;
+            margin-bottom: .55rem;
+            box-shadow: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: relative;
+            overflow: visible;
         }
-        .date-form button {
-            background: var(--accent); color: #fff; border: none;
-            padding: 7px 14px; font-size: 13px; font-weight: 500;
-            cursor: pointer; white-space: nowrap;
+        .pg-header::before, .pg-header::after { display: none; }
+
+        .pg-left { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+        .header-icon {
+            width: 30px; height: 30px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; background: rgba(8,75,135,0.08); color: var(--navy-light);
+            flex-shrink: 0;
         }
-        .date-form button:hover { opacity: 0.85; }
+        .pg-title-text h1 { font-size: 1.42rem; font-weight: 700; color: #064b86; letter-spacing: -0.35px; margin: 0; display: flex; align-items: center; gap: 0.35rem; }
+        .pg-title-text h1 span { color: #0871c2; }
+        .pg-title-text p  { font-size: .78rem; color: #647f99; font-weight: 400; letter-spacing: 0.01em; margin-top: 1px; }
+        .pg-right { display: flex; gap: 8px; align-items: center; position: relative; z-index: 1; flex-wrap: wrap; }
 
-        .metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-bottom: 2rem; }
-        @media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 560px) { .metrics { grid-template-columns: 1fr; } }
-
-        .metric {
-            background: var(--surface); border: 1px solid var(--border);
-            border-radius: var(--radius); padding: 1.1rem 1.25rem;
-            box-shadow: var(--shadow);
+        /* ── Alerts ── */
+        .alert {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .7rem .9rem;
+            border-radius: var(--radius);
+            margin-bottom: .85rem;
+            font-size: .78rem;
+            font-weight: 500;
         }
-        .metric-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
-        .metric-value { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
-        .metric-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
-        .metric.purple .metric-value { color: var(--purple); }
-        .metric.green .metric-value { color: var(--green); }
-        .metric.amber .metric-value { color: var(--amber); }
+        .alert-success { background: var(--emerald-pale); color: #056f58; border-left: 3px solid var(--emerald); }
+        .alert-danger  { background: var(--rose-pale);    color: #c9314a; border-left: 3px solid var(--rose); }
+        .close-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: inherit;
+            font-size: 1.05rem;
+            opacity: 0.6;
+            line-height: 1;
+            font-family: inherit;
+        }
+        .close-btn:hover { opacity: 1; }
 
-        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-        .panel-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); gap: 1rem; flex-wrap: wrap; }
-        .panel-title { font-size: 14px; font-weight: 600; }
+        /* ── Buttons ── */
+        .btn-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: .58rem 1rem;
+            font-size: .78rem;
+            font-weight: 600;
+            background: #0866b2;
+            color: #fff;
+            border: 1px solid #0866b2;
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 3px 8px rgba(8, 102, 178, .18);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.01em;
+        }
+        .btn-header:hover { background: #064f91; border-color: #064f91; color: #fff; transform: translateY(-1px); }
+        .btn-header:active { transform: translateY(0); }
+        .btn-header-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: .58rem 1rem;
+            font-size: .78rem;
+            font-weight: 600;
+            background: transparent;
+            color: var(--slate-600);
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.01em;
+        }
+        .btn-header-outline:hover { background: #eff6ff; border-color: #0b68b4; color: #0756a6; }
 
-        .tbl-scroll { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        /* ── Filters ── */
+        .filters-card {
+            background: var(--white);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 7px rgba(8, 61, 108, .045);
+            padding: .8rem .95rem;
+            margin-bottom: .8rem;
+        }
+        .filters-row {
+            display: flex;
+            gap: .7rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .filter-group { flex: 1; min-width: 140px; }
+        .filter-label {
+            display: block;
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--slate-500);
+            margin-bottom: .4rem;
+        }
+        .filter-ctrl {
+            width: 100%;
+            font-family: var(--font);
+            font-size: .78rem;
+            padding: .58rem .8rem .58rem 2.35rem;
+            border: 1px solid #d4e1ed;
+            border-radius: var(--radius);
+            background: #fff;
+            color: var(--slate-800);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            font-family: inherit;
+        }
+        .filter-ctrl:focus {
+            border-color: #0b68b4;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11,104,180,.09);
+        }
+        select.filter-ctrl {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%238da4bb' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3E/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.7rem center;
+            padding-right: 2.25rem;
+            cursor: pointer;
+        }
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding-bottom: 1px;
+            flex-shrink: 0;
+        }
+        .btn-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: .55rem .9rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: .8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            letter-spacing: 0.01em;
+            background: #0866b2;
+            color: #fff;
+        }
+        .btn-filter:hover:not(:disabled) { background: #064f91; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(8,102,178,.25); }
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: .55rem .9rem;
+            border-radius: var(--radius);
+            border: 1px solid #d4e1ed;
+            background: transparent;
+            font-family: inherit;
+            font-size: .78rem;
+            color: var(--slate-600);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-reset:hover { background: #eff6ff; border-color: #0b68b4; color: #0756a6; }
+
+        /* ── Metrics ── */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .7rem;
+            margin-bottom: .85rem;
+        }
+        @media (max-width: 900px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) { .metrics-grid { grid-template-columns: 1fr; } }
+
+        .metric-card {
+            background: var(--white);
+            border: 1px solid #dce8f3;
+            border-radius: var(--radius);
+            padding: .8rem .95rem;
+            box-shadow: none;
+            animation: none;
+        }
+        .metric-card::before { display: none; }
+        .metric-card::after { width: 90px; height: 90px; opacity: .25; }
+        .metric-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .metric-inner { display: flex; align-items: center; gap: .8rem; }
+        .metric-icon {
+            width: 30px; height: 30px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; flex-shrink: 0;
+        }
+        .mi-emerald { background: var(--emerald-pale); color: var(--emerald); }
+        .mi-navy    { background: rgba(8,75,135,0.08); color: var(--navy-light); }
+        .mi-amber   { background: var(--amber-pale); color: var(--amber); }
+        .mi-violet  { background: var(--violet-pale); color: var(--violet); }
+        .mc-emerald { --mc: var(--emerald); }
+        .mc-navy    { --mc: var(--navy); }
+        .mc-amber   { --mc: var(--amber); }
+        .mc-violet  { --mc: var(--violet); }
+        .metric-label {
+            font-size: .68rem;
+            font-weight: 700;
+            color: #59748f;
+            text-transform: none;
+            letter-spacing: 0;
+            margin-bottom: .18rem;
+        }
+        .metric-value {
+            font-family: var(--font);
+            font-size: 1.45rem;
+            color: #084b87;
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: -.35px;
+        }
+        .metric-sub {
+            font-size: 10px;
+            color: var(--slate-400);
+            margin-top: 2px;
+        }
+
+        /* ── Panel / Table ── */
+        .panel {
+            background: var(--white);
+            border: 1px solid #dce7f1;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 7px rgba(8, 61, 108, .045);
+            overflow: hidden;
+        }
+        .panel-head {
+            padding: .75rem .9rem;
+            background: #fff;
+            border-bottom: 1px solid #dce7f1;
+        }
+        .panel-head-left { display: flex; align-items: center; gap: .6rem; }
+        .panel-head-icon {
+            width: 30px; height: 30px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; background: rgba(8,75,135,0.08); color: var(--navy-light);
+            flex-shrink: 0;
+        }
+        .panel-title { font-size: .96rem; font-weight: 700; color: #084b87; margin: 0; }
+        .panel-title::before {
+            content: '';
+            width: 3px; height: 17px;
+            background: #0b68b4;
+            border-radius: 2px;
+            display: inline-block;
+            margin-right: .4rem;
+        }
+
+        /* Table */
+        .tbl-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid #e5edf5;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .76rem;
+            min-width: 1000px;
+        }
         thead th {
-            background: var(--bg); color: var(--muted); font-size: 10.5px; font-weight: 600;
-            text-transform: uppercase; letter-spacing: 0.07em; padding: 9px 12px;
-            text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border);
-        }
-        thead th:nth-child(1), thead th:nth-child(2), thead th:nth-child(3) { text-align: left; }
-        tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; }
-        tbody tr:last-child { border-bottom: none; }
-        tbody tr:hover { background: #F9F8F4; }
-        tbody tr.shop-group td { background: #F3F2EE; font-weight: 600; color: var(--text); }
-        td { padding: 10px 12px; text-align: right; vertical-align: middle; }
-        td:nth-child(1), td:nth-child(2), td:nth-child(3) { text-align: left; }
-        .num { font-size: 12.5px; }
-        .badge {
-            display: inline-block; padding: 2px 8px; border-radius: 20px;
-            font-size: 10.5px; font-weight: 600; letter-spacing: 0.03em;
+            background: #07569b;
+            color: #fff;
+            font-size: .66rem;
+            font-weight: 600;
+            letter-spacing: .015em;
+            padding: .62rem .68rem;
+            border: 1px solid rgba(255,255,255,.13);
             white-space: nowrap;
+            text-align: left;
         }
-        .badge-ok   { background: var(--green-bg); color: var(--green); }
-        .badge-over { background: var(--amber-bg); color: var(--amber); }
-        .badge-bad  { background: var(--red-bg);   color: var(--red);   }
-
-        tfoot td {
-            background: var(--bg); border-top: 2px solid var(--border-md);
-            font-size: 12px; font-weight: 600; padding: 10px 12px; text-align: right; color: var(--muted);
+        thead th:last-child { text-align: right; }
+        tbody td {
+            padding: .52rem .68rem;
+            border: 1px solid #e5edf5;
+            color: #244866;
+            font-size: .74rem;
+            vertical-align: middle;
         }
-        tfoot td:nth-child(1), tfoot td:nth-child(2), tfoot td:nth-child(3) { text-align: left; color: var(--text); }
+        tbody tr:nth-child(even) td { background: #f8fbfe; }
+        tbody tr:hover td { background: #edf6ff; }
+        td.text-right { text-align: right; }
+        td.text-center { text-align: center; }
 
-        .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
-        .empty-state h4 { font-size: 16px; font-weight: 500; margin-bottom: 8px; color: var(--text); }
-        .empty-state p { font-size: 13px; }
+        .date-val { font-size: .74rem; color: #31516e; font-variant-numeric: tabular-nums; }
+        .cust-name { font-weight: 600; color: #164a78; font-size: .76rem; }
 
-        .btn-back {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 7px 14px; border-radius: var(--radius-sm);
-            font-size: 13px; font-weight: 500; cursor: pointer;
-            border: 1px solid var(--border-md); background: var(--surface); color: var(--text);
-            text-decoration: none; transition: background 0.15s;
+        .amount-val { font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; font-size: .74rem; }
+
+        /* Shop group row */
+        .shop-group-row td {
+            background: #edf6ff !important;
+            font-weight: 600;
+            color: #064b86;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            font-size: .7rem;
+            padding: .6rem .68rem;
         }
-        .btn-back:hover { background: var(--bg); }
 
-        @media(max-width:768px) {
-            .main { padding: 1rem; }
-            .page-header { padding: 0.75rem 1rem; }
+        /* Status badges */
+        .badge-ok   { background: var(--emerald-pale); color: var(--emerald); padding: .22rem .55rem; border-radius: 20px; font-size: .68rem; font-weight: 700; letter-spacing: .03em; }
+        .badge-over { background: var(--amber-pale); color: var(--amber); padding: .22rem .55rem; border-radius: 20px; font-size: .68rem; font-weight: 700; letter-spacing: .03em; }
+        .badge-bad  { background: var(--rose-pale); color: var(--rose); padding: .22rem .55rem; border-radius: 20px; font-size: .68rem; font-weight: 700; letter-spacing: .03em; }
+
+        .txt-green { color: var(--emerald); font-weight: 600; }
+        .txt-red   { color: var(--rose); font-weight: 600; }
+        .txt-muted { color: var(--slate-500); }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            border: 1px dashed #c5d5e5;
+            border-radius: var(--radius-sm);
+            background: #f8fbfe;
+            margin: 1rem;
+        }
+        .empty-icon { font-size: 2.2rem; margin-bottom: .6rem; opacity: .35; color: var(--slate-400); }
+        .empty-state h4 { font-size: .9rem; font-weight: 600; color: var(--slate-600); margin-bottom: 4px; }
+        .empty-state p  { font-size: .78rem; color: var(--slate-400); }
+
+        @media (max-width: 768px) {
+            .wrap { padding: .8rem; }
+            .pg-header { padding: .25rem 0 .7rem; }
+            .filters-row { flex-direction: column; align-items: stretch; }
+            .filter-actions { width: 100%; justify-content: flex-end; }
+            .metrics-grid { grid-template-columns: 1fr; }
+            table { min-width: 800px; }
         }
     </style>
 </head>
 <body>
-@include('sidenav')
+    @include("sidenav")
 
     <main class="main-content">
-        <div class="main">
-            <div class="page-header">
-                <div>
-                    <div class="page-title">{{ __('messages.shop_daily_item_report') }}</div>
-                    <div class="page-sub">{{ __('messages.shop_daily_item_report_sub') ?? 'Requested, received and sold items per shop' }} ({{ $shopFilter === 'all' ? 'All Shops' : ($shopNameMap[$shopFilter] ?? $shopFilter) }}) — {{ date('F d, Y', strtotime($fromDate ?? date('Y-m-d'))) }} to {{ date('F d, Y', strtotime($toDate ?? date('Y-m-d'))) }}</div>
+
+        {{-- ── Alerts ── --}}
+        @if(session('success'))
+        <div class="alert alert-success">
+            <span>{{ session('success') }}</span>
+            <button class="close-btn" onclick="this.closest('.alert').remove()">×</button>
+        </div>
+        @endif
+        @if(session('error'))
+        <div class="alert alert-danger">
+            <span>{{ session('error') }}</span>
+            <button class="close-btn" onclick="this.closest('.alert').remove()">×</button>
+        </div>
+        @endif
+
+        <div class="wrap">
+
+            {{-- Page header --}}
+            <div class="pg-header">
+                <div class="pg-left">
+                    <div class="header-icon"><i class="bi bi-bar-chart-fill"></i></div>
+                    <div class="pg-title-text">
+                        <h1>Shop Daily Item Report</h1>
+                        <p>Requested, received and sold items per shop — {{ date('F d, Y', strtotime($fromDate ?? date('Y-m-d'))) }} to {{ date('F d, Y', strtotime($toDate ?? date('Y-m-d'))) }}</p>
+                    </div>
                 </div>
-                <div class="header-actions">
-                    <form method="GET" action="{{ url('shop-daily-item-report') }}" class="date-form">
-                        <select name="shop" class="filter-input" onchange="this.form.submit()" style="border:none;outline:none;padding:7px 12px;font-size:13px;background:transparent;color:var(--text);min-width:160px;" required>
-                            <option value="">-- Select Shop --</option>
-                            <option value="all" {{ $shopFilter === 'all' ? 'selected' : '' }}>All Shops</option>
-                            @foreach($allShops as $shop)
+                <div class="pg-right">
+                    <a href="{{ url('shopDailyItemReport') }}" class="btn-header-outline">
+                        <i class="bi bi-x"></i> Reset
+                    </a>
+                </div>
+            </div>
+
+            {{-- Filters --}}
+            <div class="filters-card">
+                <form method="GET" action="{{ url('shop-daily-item-report') }}">
+                    <div class="filters-row">
+                        <div class="filter-group">
+                            <label class="filter-label">Shop</label>
+                            <select name="shop" class="filter-ctrl" onchange="this.form.submit()" required>
+                                <option value="">All Shops</option>
+                                <option value="all" {{ $shopFilter === 'all' ? 'selected' : '' }}>All Shops</option>
+                                @foreach($allShops as $shop)
                                 <option value="{{ $shop['id'] }}" {{ $shopFilter == $shop['id'] ? 'selected' : '' }}>
                                     {{ $shop['name'] }}
                                 </option>
-                            @endforeach
-                        </select>
-                        <input type="date" name="from_date" value="{{ $fromDate ?? date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
-                        <input type="date" name="to_date" value="{{ $toDate ?? date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
-                        <button type="submit">Filter</button>
-                    </form>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">From</label>
+                            <input type="date" name="from_date" class="filter-ctrl" value="{{ $fromDate ?? date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">To</label>
+                            <input type="date" name="to_date" class="filter-ctrl" value="{{ $toDate ?? date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
+                        </div>
+                        <div class="filter-actions">
+                            <button type="submit" class="btn-filter">
+                                <i class="bi bi-funnel"></i> Filter
+                            </button>
+                            <a href="{{ url('shopDailyItemReport') }}" class="btn-reset">
+                                <i class="bi bi-x"></i> Reset
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            {{-- Metrics --}}
+            <div class="metrics-grid">
+                <div class="metric-card mc-navy">
+                    <div class="metric-inner">
+                        <div class="metric-icon mi-navy"><i class="bi bi-box-arrow-up-right"></i></div>
+                        <div>
+                            <div class="metric-label">Total Requested Qty</div>
+                            <div class="metric-value">{{ number_format($grandTotals['requestedQty']) }}</div>
+                            <div class="metric-sub">Value: Tsh {{ number_format($grandTotals['requestValue'], 2) }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card mc-emerald">
+                    <div class="metric-inner">
+                        <div class="metric-icon mi-emerald"><i class="bi bi-box-arrow-in-right"></i></div>
+                        <div>
+                            <div class="metric-label">Total Received Qty</div>
+                            <div class="metric-value">{{ number_format($grandTotals['receivedQty']) }}</div>
+                            <div class="metric-sub">Value: Tsh {{ number_format($grandTotals['receivedValue'], 2) }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card mc-amber">
+                    <div class="metric-inner">
+                        <div class="metric-icon mi-amber"><i class="bi bi-cash-stack"></i></div>
+                        <div>
+                            <div class="metric-label">Total Sold Qty</div>
+                            <div class="metric-value">{{ number_format($grandTotals['soldQty']) }}</div>
+                            <div class="metric-sub">Value: Tsh {{ number_format($grandTotals['soldValue'], 2) }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card mc-violet">
+                    <div class="metric-inner">
+                        <div class="metric-icon mi-violet"><i class="bi bi-arrow-down-up"></i></div>
+                        <div>
+                            <div class="metric-label">Net Difference</div>
+                            <div class="metric-value">{{ number_format($grandTotals['receivedValue'] - $grandTotals['requestValue'] + $grandTotals['soldValue'] - $grandTotals['receivedValue'] - ($grandTotals['discountValue'] ?? 0), 2) }}</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            @if(empty($reportRows))
+            {{-- Table Panel --}}
             <div class="panel">
-                <div class="empty-state">
-                    <h4>No data found</h4>
-                    <p>There are no requested, received, or sold items from {{ date('F d, Y', strtotime($fromDate ?? date('Y-m-d'))) }} to {{ date('F d, Y', strtotime($toDate ?? date('Y-m-d'))) }}.</p>
+                <div class="panel-head">
+                    <div class="panel-head-left">
+                        <div class="panel-head-icon"><i class="bi bi-table"></i></div>
+                        <span class="panel-title">Daily Item Summary</span>
+                    </div>
+                        <span class="shop-pill">
+                            <i class="bi bi-shop"></i> {{ $shopFilter === 'all' ? 'All Shops' : ($shopNameMap[$shopFilter] ?? $shopFilter) }}
+                        </span>
                 </div>
-            </div>
-            @else
 
-            <div class="metrics" style="margin-bottom:1.25rem;">
-                <div class="metric purple">
-                    <div class="metric-label">Total Requested Qty</div>
-                    <div class="metric-value">{{ number_format($grandTotals['requestedQty']) }}</div>
-                    <div class="metric-sub">Tsh {{ number_format($grandTotals['requestValue'], 2) }}</div>
-                </div>
-                <div class="metric green">
-                    <div class="metric-label">Total Received Qty</div>
-                    <div class="metric-value">{{ number_format($grandTotals['receivedQty']) }}</div>
-                    <div class="metric-sub">Tsh {{ number_format($grandTotals['receivedValue'], 2) }}</div>
-                </div>
-                <div class="metric amber">
-                    <div class="metric-label">Total Sold Qty</div>
-                    <div class="metric-value">{{ number_format($grandTotals['soldQty']) }}</div>
-                    <div class="metric-sub">Tsh {{ number_format($grandTotals['soldValue'], 2) }}</div>
-                </div>
-            </div>
-
-            <div class="panel">
-                <div class="panel-header">
-                    <span class="panel-title">Daily Item Summary — {{ date('F d, Y', strtotime($fromDate ?? date('Y-m-d'))) }} to {{ date('F d, Y', strtotime($toDate ?? date('Y-m-d'))) }}</span>
-                </div>
-                <div class="tbl-scroll">
+                <div class="tbl-wrap">
+                    @if(empty($reportRows))
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                        <h4>No Data Found</h4>
+                        <p>There are no requested, received, or sold items from {{ date('F d, Y', strtotime($fromDate ?? date('Y-m-d'))) }} to {{ date('F d, Y', strtotime($toDate ?? date('Y-m-d'))) }}.</p>
+                    </div>
+                    @else
                     <table>
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th style="width:4%;">#</th>
                                 <th>Product</th>
-                                <th>Req. Qty</th>
-                                <th>Rec. Qty</th>
-                                
-                                <th>Diff Rec/Req</th>
-                                <th>Sold Qty</th>
-                                <th>Diff Sold/Rec</th>
-                                <th>Req. amount</th>
-                                <th>Rec. amount</th>
-                                <th>Total Sales</th>
-                                <th>Discount</th>
-                                <th>Offer</th>
-                                <th>Diff Val</th>
-                                <th>Mark</th>
+                                <th style="width:8%;" class="text-center">Req. Qty</th>
+                                <th style="width:8%;" class="text-center">Rec. Qty</th>
+                                <th style="width:9%;" class="text-right">Diff Rec/Req</th>
+                                <th style="width:8%;" class="text-center">Sold Qty</th>
+                                <th style="width:9%;" class="text-right">Diff Sold/Rec</th>
+                                <th style="width:12%;" class="text-right">Req. amount</th>
+                                <th style="width:12%;" class="text-right">Rec. amount</th>
+                                <th style="width:12%;" class="text-right">Total Sales</th>
+                                <th style="width:10%;" class="text-right">Discount</th>
+                                <th style="width:10%;" class="text-right">Offer</th>
+                                <th style="width:12%;" class="text-right">Diff Val</th>
+                                <th style="width:14%;" class="text-right">Mark</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -210,19 +588,19 @@
                                     $shopId = $row['shopId'];
                                     $isNewShop = $prevShopId !== null && $shopId !== $prevShopId;
                                     if ($isNewShop) {
-                                        echo '<tr class="shop-group"><td colspan="6" style="text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;">Subtotal — ' . ($shopNameMap[$prevShopId] ?? 'Unknown') . '</td>';
-                                        echo '<td class="num">' . number_format($shopSubtotals['receivedQty'] - $shopSubtotals['requestedQty']) . '</td>';
-                                        echo '<td class="num">' . number_format($shopSubtotals['soldQty'] - $shopSubtotals['receivedQty']) . '</td>';
-                                        echo '<td class="num" style="color:var(--purple);">Tsh ' . number_format($shopSubtotals['requestValue'], 2) . '</td>';
-                                        echo '<td class="num" style="color:var(--green);">Tsh ' . number_format($shopSubtotals['receivedValue'], 2) . '</td>';
-                                        echo '<td class="num" style="color:var(--amber);">Tsh ' . number_format($shopSubtotals['soldValue'], 2) . '</td>';
-                                         echo '<td class="num">Tsh ' . number_format($shopSubtotals['discountValue'], 2) . '</td>';
-                                         echo '<td class="num">Tsh ' . number_format($shopSubtotals['offerValue'], 2) . '</td>';
-                                         $d = $shopSubtotals['receivedValue'] - $shopSubtotals['requestValue'] + $shopSubtotals['soldValue'] - $shopSubtotals['receivedValue'] - $shopSubtotals['discountValue'];
-                                        echo '<td class="num" style="color:' . ($d >= 0 ? 'var(--green)' : 'var(--red)') . ';">Tsh ' . number_format($d, 2) . '</td>';
-                                        echo '<td class="num"></td>';
+                                        echo '<tr class="shop-group-row"><td colspan="6" style="text-align:left;">Subtotal — ' . ($shopNameMap[$prevShopId] ?? 'Unknown') . '</td>';
+                                        echo '<td class="text-right">' . number_format($shopSubtotals['receivedQty'] - $shopSubtotals['requestedQty']) . '</td>';
+                                        echo '<td class="text-right">' . number_format($shopSubtotals['soldQty'] - $shopSubtotals['receivedQty']) . '</td>';
+                                        echo '<td class="text-right" style="color:var(--navy);">Tsh ' . number_format($shopSubtotals['requestValue'], 2) . '</td>';
+                                        echo '<td class="text-right" style="color:var(--emerald);">Tsh ' . number_format($shopSubtotals['receivedValue'], 2) . '</td>';
+                                        echo '<td class="text-right" style="color:var(--amber);">Tsh ' . number_format($shopSubtotals['soldValue'], 2) . '</td>';
+                                        echo '<td class="text-right">Tsh ' . number_format($shopSubtotals['discountValue'], 2) . '</td>';
+                                        echo '<td class="text-right">Tsh ' . number_format($shopSubtotals['offerValue'], 2) . '</td>';
+                                        $d = $shopSubtotals['receivedValue'] - $shopSubtotals['requestValue'] + $shopSubtotals['soldValue'] - $shopSubtotals['receivedValue'] - $shopSubtotals['discountValue'];
+                                        echo '<td class="text-right" style="color:' . ($d >= 0 ? 'var(--emerald)' : 'var(--rose)') . ';">Tsh ' . number_format($d, 2) . '</td>';
+                                        echo '<td class="text-right"></td>';
                                         echo '</tr>';
-                                         $shopSubtotals = ['requestedQty'=>0,'receivedQty'=>0,'soldQty'=>0,'requestValue'=>0,'receivedValue'=>0,'soldValue'=>0,'discountValue'=>0,'offerValue'=>0];
+                                        $shopSubtotals = ['requestedQty'=>0,'receivedQty'=>0,'soldQty'=>0,'requestValue'=>0,'receivedValue'=>0,'soldValue'=>0,'discountValue'=>0,'offerValue'=>0];
                                     }
                                     $prevShopId = $shopId;
                                     $shopSubtotals['requestedQty'] += $row['requestedQty'];
@@ -269,60 +647,62 @@
                                     }
                                 @endphp
                                 <tr>
-                                    <td class="num">{{ $index++ }}</td>
+                                    <td class="text-center">{{ $index++ }}</td>
                                     <td>{{ $row['productName'] }}</td>
-                                    <td class="num">{{ number_format($row['requestedQty']) }}</td>
-                                    <td class="num">{{ number_format($row['receivedQty']) }}</td>
-                                    
-                                    <td class="num" style="color:{{ $diffRecReq >= 0 ? 'var(--green)' : 'var(--red)' }};">{{ $diffRecReq > 0 ? '+' : '' }}{{ number_format($diffRecReq) }}</td>
-                                    <td class="num">{{ number_format($row['soldQty']) }}</td>
-                                    <td class="num" style="color:{{ $diffSoldRec >= 0 ? 'var(--green)' : 'var(--red)' }};">{{ $diffSoldRec > 0 ? '+' : '' }}{{ number_format($diffSoldRec) }}</td>
-                                    <td class="num" style="color:var(--purple);">Tsh {{ number_format($row['requestValue'], 2) }}</td>
-                                    <td class="num" style="color:var(--green);">Tsh {{ number_format($row['receivedValue'], 2) }}</td>
-                                    <td class="num" style="color:var(--amber);">Tsh {{ number_format($row['soldValue'], 2) }}</td>
-                                    <td class="num">Tsh {{ number_format($discountVal, 2) }}</td>
-                                    <td class="num" style="color:var(--purple);">Tsh {{ number_format($offerVal, 2) }}</td>
-                                    <td class="num" style="color:{{ $netDiffVal >= 0 ? 'var(--green)' : 'var(--red)' }};">{{ $netDiffVal > 0 ? '+' : '' }}Tsh {{ number_format($netDiffVal, 2) }}</td>
-                                    <td>{!! $badges !!}</td>
+                                    <td class="text-center">{{ number_format($row['requestedQty']) }}</td>
+                                    <td class="text-center">{{ number_format($row['receivedQty']) }}</td>
+                                    <td class="text-right" style="color:{{ $diffRecReq >= 0 ? 'var(--emerald)' : 'var(--rose)' }};">{{ $diffRecReq > 0 ? '+' : '' }}{{ number_format($diffRecReq) }}</td>
+                                    <td class="text-center">{{ number_format($row['soldQty']) }}</td>
+                                    <td class="text-right" style="color:{{ $diffSoldRec >= 0 ? 'var(--emerald)' : 'var(--rose)' }};">{{ $diffSoldRec > 0 ? '+' : '' }}{{ number_format($diffSoldRec) }}</td>
+                                    <td class="text-right" style="color:var(--navy);">Tsh {{ number_format($row['requestValue'], 2) }}</td>
+                                    <td class="text-right" style="color:var(--emerald);">Tsh {{ number_format($row['receivedValue'], 2) }}</td>
+                                    <td class="text-right" style="color:var(--amber);">Tsh {{ number_format($row['soldValue'], 2) }}</td>
+                                    <td class="text-right">Tsh {{ number_format($discountVal, 2) }}</td>
+                                    <td class="text-right" style="color:var(--navy);">Tsh {{ number_format($offerVal, 2) }}</td>
+                                    <td class="text-right" style="color:{{ $netDiffVal >= 0 ? 'var(--emerald)' : 'var(--rose)' }};">{{ $netDiffVal > 0 ? '+' : '' }}Tsh {{ number_format($netDiffVal, 2) }}</td>
+                                    <td class="text-right">{!! $badges !!}</td>
                                 </tr>
                             @endforeach
                             @if($prevShopId !== null)
-                                <tr class="shop-group">
-                                    <td colspan="3" style="text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;">Subtotal — {{ $shopNameMap[$prevShopId] ?? 'Unknown' }}</td>
-                                    <td class="num">{{ number_format($shopSubtotals['requestedQty']) }}</td>
-                                    <td class="num">{{ number_format($shopSubtotals['receivedQty']) }}</td>
-                                    <td class="num">{{ number_format($shopSubtotals['soldQty']) }}</td>
-                                    <td class="num">{{ number_format($shopSubtotals['receivedQty'] - $shopSubtotals['requestedQty']) }}</td>
-                                    <td class="num">{{ number_format($shopSubtotals['soldQty'] - $shopSubtotals['receivedQty']) }}</td>
-                                    <td class="num" style="color:var(--purple);">Tsh {{ number_format($shopSubtotals['requestValue'], 2) }}</td>
-                                    <td class="num" style="color:var(--green);">Tsh {{ number_format($shopSubtotals['receivedValue'], 2) }}</td>
-                                    <td class="num" style="color:var(--amber);">Tsh {{ number_format($shopSubtotals['soldValue'], 2) }}</td>
-                                    <td class="num">Tsh {{ number_format($shopSubtotals['discountValue'], 2) }}</td>
-                                    <td class="num" style="color:{{ ($shopSubtotals['receivedValue'] - $shopSubtotals['requestValue'] + $shopSubtotals['soldValue'] - $shopSubtotals['receivedValue'] - $shopSubtotals['discountValue']) >= 0 ? 'var(--green)' : 'var(--red)' }};">Tsh {{ number_format($shopSubtotals['receivedValue'] - $shopSubtotals['requestValue'] + $shopSubtotals['soldValue'] - $shopSubtotals['receivedValue'] + $shopSubtotals['discountValue'] + $offerVal, 2) }}</td>
-                                    <td class="num"></td>
-                                </tr>
+                            <tr class="shop-group-row">
+                                <td colspan="3" style="text-align:left;">Subtotal — {{ $shopNameMap[$prevShopId] ?? 'Unknown' }}</td>
+                                <td class="text-center">{{ number_format($shopSubtotals['requestedQty']) }}</td>
+                                <td class="text-center">{{ number_format($shopSubtotals['receivedQty']) }}</td>
+                                <td class="text-center">{{ number_format($shopSubtotals['soldQty']) }}</td>
+                                <td class="text-right">{{ number_format($shopSubtotals['receivedQty'] - $shopSubtotals['requestedQty']) }}</td>
+                                <td class="text-right">{{ number_format($shopSubtotals['soldQty'] - $shopSubtotals['receivedQty']) }}</td>
+                                <td class="text-right" style="color:var(--navy);">Tsh {{ number_format($shopSubtotals['requestValue'], 2) }}</td>
+                                <td class="text-right" style="color:var(--emerald);">Tsh {{ number_format($shopSubtotals['receivedValue'], 2) }}</td>
+                                <td class="text-right" style="color:var(--amber);">Tsh {{ number_format($shopSubtotals['soldValue'], 2) }}</td>
+                                <td class="text-right">Tsh {{ number_format($shopSubtotals['discountValue'], 2) }}</td>
+                                <td class="text-right" style="color:var(--navy);">Tsh {{ number_format($shopSubtotals['offerValue'], 2) }}</td>
+                                <td class="text-right" style="color:{{ ($shopSubtotals['receivedValue'] - $shopSubtotals['requestValue'] + $shopSubtotals['soldValue'] - $shopSubtotals['receivedValue'] - $shopSubtotals['discountValue']) >= 0 ? 'var(--emerald)' : 'var(--rose)' }};">Tsh {{ number_format($shopSubtotals['receivedValue'] - $shopSubtotals['requestValue'] + $shopSubtotals['soldValue'] - $shopSubtotals['receivedValue'] + $shopSubtotals['discountValue'] + $shopSubtotals['offerValue'], 2) }}</td>
+                                <td class="text-right"></td>
+                            </tr>
                             @endif
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="3">Grand Total</td>
-                                <td class="num">{{ number_format($grandTotals['requestedQty']) }}</td>
-                                <td class="num">{{ number_format($grandTotals['receivedQty']) }}</td>
-                                <td class="num">{{ number_format($grandTotals['soldQty']) }}</td>
-                                <td class="num">{{ number_format($grandTotals['receivedQty'] - $grandTotals['requestedQty']) }}</td>
-                                <td class="num">{{ number_format($grandTotals['soldQty'] - $grandTotals['receivedQty']) }}</td>
-                                <td class="num" style="color:var(--purple);">Tsh {{ number_format($grandTotals['requestValue'], 2) }}</td>
-                                <td class="num" style="color:var(--green);">Tsh {{ number_format($grandTotals['receivedValue'], 2) }}</td>
-                                <td class="num" style="color:var(--amber);">Tsh {{ number_format($grandTotals['soldValue'], 2) }}</td>
-                                <td class="num">Tsh {{ number_format($grandTotals['discountValue'], 2) }}</td>
-                                <td class="num" style="color:{{ ($grandTotals['receivedValue'] - $grandTotals['requestValue'] + $grandTotals['soldValue'] - $grandTotals['receivedValue'] - $grandTotals['discountValue']) >= 0 ? 'var(--green)' : 'var(--red)' }};">Tsh {{ number_format($grandTotals['receivedValue'] - $grandTotals['requestValue'] + $grandTotals['soldValue'] - $grandTotals['receivedValue'] + $grandTotals['discountValue'] + $offerVal, 2) }}</td>
-                                <td class="num"></td>
+                                <td colspan="3" style="text-align:left;">Grand Total</td>
+                                <td class="text-center">{{ number_format($grandTotals['requestedQty']) }}</td>
+                                <td class="text-center">{{ number_format($grandTotals['receivedQty']) }}</td>
+                                <td class="text-center">{{ number_format($grandTotals['soldQty']) }}</td>
+                                <td class="text-right">{{ number_format($grandTotals['receivedQty'] - $grandTotals['requestedQty']) }}</td>
+                                <td class="text-right">{{ number_format($grandTotals['soldQty'] - $grandTotals['receivedQty']) }}</td>
+                                <td class="text-right" style="color:var(--navy);">Tsh {{ number_format($grandTotals['requestValue'], 2) }}</td>
+                                <td class="text-right" style="color:var(--emerald);">Tsh {{ number_format($grandTotals['receivedValue'], 2) }}</td>
+                                <td class="text-right" style="color:var(--amber);">Tsh {{ number_format($grandTotals['soldValue'], 2) }}</td>
+                                <td class="text-right">Tsh {{ number_format($grandTotals['discountValue'], 2) }}</td>
+                                <td class="text-right" style="color:var(--navy);">Tsh {{ number_format($grandTotals['offerValue'] ?? 0, 2) }}</td>
+                                <td class="text-right" style="color:{{ ($grandTotals['receivedValue'] - $grandTotals['requestValue'] + $grandTotals['soldValue'] - $grandTotals['receivedValue'] - $grandTotals['discountValue']) >= 0 ? 'var(--emerald)' : 'var(--rose)' }};">Tsh {{ number_format($grandTotals['receivedValue'] - $grandTotals['requestValue'] + $grandTotals['soldValue'] - $grandTotals['receivedValue'] + $grandTotals['discountValue'] + ($grandTotals['offerValue'] ?? 0), 2) }}</td>
+                                <td class="text-right"></td>
                             </tr>
                         </tfoot>
                     </table>
+                    @endif
                 </div>
             </div>
-            @endif
+
         </div>
     </main>
 </body>

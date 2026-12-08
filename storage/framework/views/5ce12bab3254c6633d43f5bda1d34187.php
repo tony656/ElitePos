@@ -369,6 +369,24 @@
             font-size: .76rem;
             min-width: 1400px;
         }
+        /* Sticky shop name column when scrolling horizontally */
+        #shopTable thead th:first-child,
+        #shopTable tbody td:first-child {
+            width: 55px;
+        }
+        #shopTable thead th:nth-child(2),
+        #shopTable tbody td:nth-child(2) {
+            position: sticky;
+            left: 55px;
+            background: #fff;
+            z-index: 2;
+            box-shadow: 2px 0 6px -2px rgba(0,0,0,.08);
+        }
+        #shopTable tbody td:nth-child(2) .shop-cell {
+            background: #fff;
+        }
+        #shopTable tbody tr:nth-child(even) td:nth-child(2) { background: #f8fbfe; }
+        #shopTable tbody tr:hover td:nth-child(2) { background: #edf6ff; }
         thead th {
             background: #07569b;
             color: #fff;

@@ -104,6 +104,10 @@ Route::middleware(['system.security'])->group(function () {
 
         Route::post('/new-products/sync-from-mainstore', [productsController::class, 'syncProductsFromMainStore']);
 
+        Route::get('/mainstore/supplier-credits', [productsController::class, 'getMainStoreSupplierCredits']);
+
+        Route::get('/supplier-comparison', [productsController::class, 'supplierComparison'])->name('supplier.comparison');
+
         Route::post('/addProducts', [productsController::class, 'saveProduct']);
 
         Route::get('/downloadTemplate', [productsController::class, 'downloadTemplate'])->name('downloadTemplate');

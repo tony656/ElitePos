@@ -1485,6 +1485,7 @@
                     <button class="pbtn pbtn-danger" id="clearQuantityBtn" disabled>
                         <i class="bi bi-dash-circle"></i> Clear Quantity
                     </button>
+                    <input type="date" id="syncDate" value="{{ date('Y-m-d') }}" style="padding:.4rem .6rem;border:1.5px solid var(--slate-200);border-radius:9px;font-size:.78rem;">
                     <button class="pbtn pbtn-primary" id="syncFromApiBtn">
                         <i class="bi bi-cloud-download"></i> Sync from MainStore
                     </button>
@@ -1518,9 +1519,9 @@
                         @else
                             @foreach($products as $product)
                                 <tr data-product-id="{{ $product->product_id }}">
-                                    <td class="chk-cell">
-                                        <div class="custom-chk product-checkbox" onclick="toggleCheckbox(this, '{{ $product->product_id }}')"></div>
-                                    </td>
+                                        <td class="chk-cell">
+                                            <div class="custom-chk product-checkbox" data-product-id="{{ $product->product_id }}" onclick="toggleCheckbox(this, '{{ $product->product_id }}')"></div>
+                                        </td>
                                     <td>
                                         <div class="prod-info">
                                             <div class="prod-avatar">{{ strtoupper(substr($product->name01, 0, 1)) }}</div>
@@ -1616,10 +1617,11 @@
                 <div class="modal-body">
                     <div class="field">
                         <label class="field-label">Select Destination Shop</label>
-                        <select class="field-input">
-                            <option>Main Store</option>
-                            <option>Branch A</option>
-                            <option>Branch B</option>
+                        <select class="field-input" name="shop_id">
+                            <option value="">Select shop</option>
+                            @foreach($getAllAccounts as $shop)
+                            <option value="{{ $shop['id'] }}">{{ $shop['name'] }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="field">
@@ -1829,6 +1831,151 @@
                 postForm('/dltProduct', { product_id: productId, _token: csrfToken });
             });
         });
+
+        // Duplicate selected products
+        document.getElementById('duplicateBtn').addEventListener('click', function () {
+            const selected = document.querySelectorAll('.product-checkbox.checked');
+            if (selected.length === 0) return;
+
+            const productIds = [];
+            const productNames = [];
+
+            selected.forEach(cb => {
+                const productId = cb.getAttribute('data-product-id');
+                const row = cb.closest('tr');
+                const productName = row.querySelector('.prod-name')?.textContent || 'Unknown';
+                productIds.push(productId);
+                productNames.push(productName);
+            });
+
+            // Populate the modal list
+            const listDiv = document.querySelector('#duplicateModal .selected-list');
+            listDiv.innerHTML = productNames.map((name, idx) =>
+                `<div class="selected-item">
+                    <span class="selected-item-name">${name}</span>
+                    <span class="selected-item-badge">ID: ${productIds[idx]}</span>
+                </div>`
+            ).join('');
+
+            // Store IDs on the submit button
+            const submitBtn = document.querySelector('#duplicateModal .mbtn-primary');
+            submitBtn.dataset.productIds = JSON.stringify(productIds);
+
+            const modal = new bootstrap.Modal(document.getElementById('duplicateModal'));
+            modal.show();
+        });
+
+        // Submit duplicate form
+        document.querySelector('#duplicateModal .mbtn-primary').addEventListener('click', function () {
+            const productIds = JSON.parse(this.dataset.productIds || '[]');
+            const shopSelect = document.querySelector('#duplicateModal select');
+            const shopId = shopSelect ? shopSelect.value : '';
+
+            if (productIds.length === 0) return;
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/duplicateProducts';
+            form.style.display = 'none';
+
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = '_token';
+            csrfInput.value = document.querySelector('meta[name="csrf-token"]').content;
+            form.appendChild(csrfInput);
+
+            productIds.forEach(id => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'product_ids[]';
+                input.value = id;
+                form.appendChild(input);
+            });
+
+            const shopInput = document.createElement('input');
+            shopInput.type = 'hidden';
+            shopInput.name = 'target_account';
+            shopInput.value = shopId;
+            form.appendChild(shopInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        });
+
+    /* ── Sync from MainStore ── */
+    const syncFromApiBtn = document.getElementById('syncFromApiBtn');
+    if (syncFromApiBtn) {
+        syncFromApiBtn.addEventListener('click', async function () {
+            const dateEl = document.getElementById('syncDate');
+            const shopEl = document.getElementById('shopSelect');
+            const date = dateEl ? dateEl.value : new Date().toISOString().split('T')[0];
+            const shop = shopEl && shopEl.value ? shopEl.value : '{{ getCurrentShopId() ?? 7 }}';
+
+            syncFromApiBtn.disabled = true;
+            const originalHtml = syncFromApiBtn.innerHTML;
+            syncFromApiBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Syncing...';
+
+            let missingItems = [];
+
+            try {
+                const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                const headers = { 'Accept': 'application/json', 'Content-Type': 'application/json' };
+                if (token) {
+                    headers['X-CSRF-TOKEN'] = token;
+                    headers['X-XSRF-TOKEN'] = token;
+                }
+
+                const response = await fetch('/new-products/sync-from-mainstore', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ mode: 'quantity', date, shop }),
+                    credentials: 'same-origin',
+                });
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    alert(data.error || 'Sync failed');
+                    return;
+                }
+
+                missingItems = data.missing || [];
+                let msg = data.message || 'Sync complete.';
+                if (data.synced) {
+                    msg += `\\nSynced quantity for ${data.synced} product(s).`;
+                }
+
+                if (missingItems.length > 0) {
+                    const list = missingItems.map(i => `• ${i.item_name} (${i.category}, qty ${i.quantity})`).join('\\n');
+                    const add = confirm(`${msg}\\n\\n${missingItems.length} item(s) not found locally:\\n${list}\\n\\nAdd them now?`);
+                    if (add) {
+                        syncFromApiBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Adding...';
+                        const addResp = await fetch('/new-products/sync-from-mainstore', {
+                            method: 'POST',
+                            headers,
+                            body: JSON.stringify({ confirm: true, date, shop, items: missingItems }),
+                            credentials: 'same-origin',
+                        });
+                        const addData = await addResp.json();
+                        if (addData.success) {
+                            alert(addData.message || 'Items added.');
+                        } else {
+                            alert(addData.error || 'Failed to add items.');
+                        }
+                    }
+                } else {
+                    alert(msg);
+                }
+
+                window.location.reload();
+            } catch (e) {
+                alert('Sync error: ' + e.message);
+            } finally {
+                syncFromApiBtn.disabled = false;
+                syncFromApiBtn.innerHTML = originalHtml;
+            }
+        });
+    }
     </script>
 </body>
 </html>

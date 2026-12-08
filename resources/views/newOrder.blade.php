@@ -1373,7 +1373,8 @@
                         <div id="offerList" style="display:flex;flex-wrap:wrap;gap:0.35rem;">
                             @foreach($offeredItems as $oi)
                             @php
-                                $oiName = DB::table('products')->where('account', getCurrentShopId())->where('product_id', $oi->productId)->value('name01') ?? __('messages.unknown');
+                                $oiProductId = $oi->productId ?? ($oi->product_id ?? null);
+                                $oiName = $oiProductId ? DB::table('products')->where('account', getCurrentShopId())->where('product_id', $oiProductId)->value('name01') : __('messages.unknown');
                             @endphp
                             <div class="offer-chip" data-product-id="{{ $oi->productId }}">
                                 <i class="bi bi-gift"></i>
